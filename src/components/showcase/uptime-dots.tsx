@@ -1,10 +1,10 @@
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { IconTool } from "@tabler/icons-react";
 import { connection } from "next/server";
-import { getUptime, type UptimeLevel, type UptimeSignal } from "@/lib/uptime";
+import { getUptime, type UptimeLevel } from "@/lib/uptime";
 
-// Three status lights for one monitored service (see src/lib/uptime.ts for what each means):
-// Now · last 24 hours · worst day of the last 7 days. Bright green, orange or red only.
+// Three status lights for one monitored service: the last 24 hours as three 8-hour blocks,
+// oldest on the left, newest on the right (see src/lib/uptime.ts). Bright green, orange or red only.
 // They breathe in a slow wave from left to right; on HDR screens each peaks brighter than SDR white.
 // Rendered at request time inside Suspense, so the Projects section stays in the static
 // shell; without data (no API key, API down) nothing is shown.
@@ -24,30 +24,25 @@ const HDR: Record<UptimeLevel, string> = {
   down: "/uptime/hdr-red.avif",
 };
 
-const SUMMARY: Record<UptimeLevel, string> = {
-  up: "online",
-  degraded: "having issues",
-  down: "offline",
-};
-
 type Props = { monitor: string; subject: string; maintenance?: boolean };
 
 async function Dots({ monitor, subject, maintenance }: Props) {
   await connection();
   const uptime = await getUptime(monitor);
   if (!uptime) return null;
-  // A maintenance service that isn't up is down on purpose: say so instead of "offline".
-  const inMaintenance = maintenance && uptime.now.level !== "up";
-  const now = inMaintenance ? { ...uptime.now, detail: "Under maintenance" } : uptime.now;
-  const signals: UptimeSignal[] = [now, uptime.day, uptime.week];
+  const signals = uptime.blocks;
+  const downBlocks = signals.filter((s) => s.level !== "up").length;
+  const summary =
+    downBlocks === 0 ? "no downtime in the last 24 hours" : `downtime in ${downBlocks} of the last three 8-hour blocks`;
+  // A maintenance service that isn't up is down on purpose: say so in the label.
+  const note = maintenance && !uptime.online ? " Currently under maintenance." : "";
   const words = signals.map((s) => `${s.label}: ${s.detail}`).join(". ");
-  const summary = inMaintenance ? "under maintenance" : SUMMARY[uptime.now.level];
 
   return (
     <span
       role="img"
-      aria-label={`${subject} status, ${summary}. ${words}.`}
-      title={signals.map((s) => `${s.label}: ${s.detail}`).join("\n")}
+      aria-label={`${subject} uptime, ${summary}. ${words}.${note}`}
+      title={["Last 24 hours, oldest → newest", ...signals.map((s) => `${s.label}: ${s.detail}`)].join("\n") + note.replace(" ", "\n")}
       className="inline-flex items-center gap-1.5"
     >
       {signals.map((s, i) => (
@@ -74,7 +69,7 @@ async function Dots({ monitor, subject, maintenance }: Props) {
 async function Corner({ monitor, fallback }: { monitor: string; fallback: ReactNode }) {
   await connection();
   const uptime = await getUptime(monitor);
-  if (!uptime || uptime.now.level === "up") return fallback;
+  if (!uptime || uptime.online) return fallback;
   return (
     <span className="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-xs text-muted-foreground">
       <IconTool aria-hidden stroke={1.75} className="size-3.5" />

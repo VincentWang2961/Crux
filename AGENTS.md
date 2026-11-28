@@ -311,16 +311,18 @@ in its dashboard URL); `subject` names it in the spoken label ("Website status, 
 | Crux | `804588170` | vincentwang.au |
 | Personal Home Lab | `804697004` | nas.vincentwang.au |
 
-Left to right:
+The three lights are a **timeline of the last 24 hours**: three 8-hour blocks, oldest on the left,
+newest on the right (16–24 h ago · 8–16 h ago · last 8 hours). The breathing wave runs the same way,
+so it reads as time moving forward. Every light uses the same scale:
 
-| Light | Measures | Green | Orange | Red |
-| --- | --- | --- | --- | --- |
-| Now | UptimeRobot's current monitor status | up | "seems down" (unconfirmed), paused or not checked yet | down |
-| 24 h | uptime over the last 24 hours | ≥ 99.9 % | ≥ 99 % | < 99 % |
-| 7 days | the **worst** rolling 24 h day of the last 7 days | ≥ 99.9 % | ≥ 99 % | < 99 % |
+| Colour | Uptime in that 8-hour block | Meaning |
+| --- | --- | --- |
+| Green | ≥ 99.9 % | no downtime (under half a minute) |
+| Orange | ≥ 90 % | a short outage (up to about 48 minutes) |
+| Red | < 90 % | a long outage |
 
-So all green means "online and no outage this week"; a bad day stays orange or red on the third
-light for a week rather than being averaged away. Hovering shows each light's figure (`title`), and
+So all green means "no downtime in the last day", and an outage moves one light to the left every 8
+hours until it drops off. Hovering shows each block's downtime in words ("Down about 25 min"), and
 the group has a full spoken label.
 - **Breathing wave:** a slow wave of light flows left to right, then the row rests until the
   next wave.
@@ -353,15 +355,15 @@ the group has a full spoken label.
     script's header.
 - `src/lib/uptime.ts` collects every card's monitor ID and fetches them all in **one**
   `POST https://api.uptimerobot.com/v2/getMonitors` call (`monitors=id-id`, `custom_uptime_ranges` for
-  seven rolling days), server-side, at most once per 5 minutes per process. A failed call keeps the
+  the three 8-hour blocks), server-side, at most once per 5 minutes per process. A failed call keeps the
   last good reading. `getUptime(monitorId)` reads from that shared result.
 - `uptime-dots.tsx` renders at request time (`connection()` inside `<Suspense>`), so the rest of
   Projects stays static. No key or no data → nothing is rendered.
 - **Maintenance:** `uptime.maintenance: true` (set on the home lab) marks a service that goes down on
   purpose. Whenever its monitor isn't up, the card's top-right corner shows an outlined "🔧 Under
   maintenance" badge in place of the period (`UptimeCorner`, request time inside `<Suspense>`, falling
-  back to the period), and the Now light's tooltip and spoken label say "Under maintenance" instead of
-  "Offline". The lights keep their colours.
+  back to the period), and the lights' tooltip and spoken label add "Currently under maintenance". The lights keep their
+  colours.
 - Needs `UPTIMEROBOT_API_KEY` (see Environment variables). To add lights to another card, give it
   `uptime: { monitor, subject }`; nothing else changes.
 

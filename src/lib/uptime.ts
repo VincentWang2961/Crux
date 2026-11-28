@@ -1,12 +1,12 @@
 // Live uptime from UptimeRobot, for the status lights on project cards (Crux, the home lab).
 // Server-only: the API key never reaches the browser.
 //
-// Three signals, read left to right, each coloured green / orange / red:
-// 1. Now: is it up right now? (UptimeRobot's current monitor status)
-// 2. 24 h: uptime over the last 24 hours.
-// 3. 7 days: the worst single day (rolling 24 h window) of the last 7 days, so one bad
-//    day stays visible for a week instead of being averaged away.
-// Uptime thresholds: >= 99.9 % green, >= 99 % orange, below 99 % red.
+// The three lights are a timeline of the last 24 hours, split into three 8-hour blocks and
+// read left to right, oldest to newest: 16-24 h ago, 8-16 h ago, the last 8 hours. Each is
+// coloured by how much downtime that block had:
+//   green  no downtime (>= 99.9 % uptime, i.e. under half a minute down)
+//   orange a short outage (>= 90 %, i.e. up to about 48 minutes down)
+//   red    a long outage (< 90 %)
 //
 // Each card names its monitor by ID in site-data.ts (`projects[].uptime.monitor`). All of
 // them are fetched in one API call, at most once per CACHE_MS per server process
@@ -27,17 +27,20 @@ export type UptimeSignal = {
 };
 
 export type MonitorUptime = {
-  now: UptimeSignal;
-  day: UptimeSignal;
-  week: UptimeSignal;
+  /** Whether the monitor is up right now (drives the maintenance badge, not a light). */
+  online: boolean;
+  /** The last 24 hours as three 8-hour blocks, oldest first. */
+  blocks: [UptimeSignal, UptimeSignal, UptimeSignal];
 };
 
 const API = "https://api.uptimerobot.com/v2/getMonitors";
 const CACHE_MS = 5 * 60_000;
 const TIMEOUT_MS = 4000;
-const DAY = 86_400;
-const GOOD = 99.9; // % and above: green
-const FAIR = 99; // % and above: orange; below: red
+const BLOCK = 8 * 3600; // seconds per light
+const BLOCK_MIN = BLOCK / 60;
+const GOOD = 99.9; // % and above: green (no real downtime)
+const FAIR = 90; // % and above: orange (a short outage); below: red
+const LABELS = ["16–24 hours ago", "8–16 hours ago", "Last 8 hours"] as const;
 
 // Every monitor any card asks for, fetched together.
 const MONITOR_IDS = [...new Set(projects.flatMap((p) => (p.uptime ? [p.uptime.monitor] : [])))];
@@ -45,39 +48,30 @@ const MONITOR_IDS = [...new Set(projects.flatMap((p) => (p.uptime ? [p.uptime.mo
 let cache: { at: number; value: Map<string, MonitorUptime> } | null = null;
 let pending: Promise<Map<string, MonitorUptime>> | null = null;
 
-const pct = (n: number) => `${n.toFixed(n >= 99.995 ? 0 : 2)}%`;
 const byRatio = (n: number): UptimeLevel => (n >= GOOD ? "up" : n >= FAIR ? "degraded" : "down");
+
+function describe(ratio: number): string {
+  if (ratio >= GOOD) return "No downtime";
+  const mins = Math.max(1, Math.round(((100 - ratio) / 100) * BLOCK_MIN));
+  const down = mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)} h ${mins % 60 ? `${mins % 60} min` : ""}`.trim();
+  return `Down about ${down}`;
+}
 
 type Monitor = { id: number; status: number; custom_uptime_ranges?: string };
 
 function toUptime(monitor: Monitor): MonitorUptime | null {
-  const days = (monitor.custom_uptime_ranges ?? "").split("-").map(Number).filter(Number.isFinite);
-  if (days.length === 0) return null;
-  const worst = Math.min(...days);
-
+  // The API returns ranges in request order: oldest block first.
+  const ratios = (monitor.custom_uptime_ranges ?? "").split("-").map(Number).filter(Number.isFinite);
+  if (ratios.length !== 3) return null;
+  const blocks = ratios.map((r, i) => ({ level: byRatio(r), label: LABELS[i], detail: describe(r) }));
   // UptimeRobot status: 2 up, 8 seems down (unconfirmed), 9 down, 0 paused, 1 not checked yet.
-  const nowSignal: UptimeSignal =
-    monitor.status === 2
-      ? { level: "up", label: "Now", detail: "Online" }
-      : monitor.status === 9
-        ? { level: "down", label: "Now", detail: "Offline" }
-        : { level: "degraded", label: "Now", detail: monitor.status === 8 ? "Not responding" : "Not being checked" };
-
-  return {
-    now: nowSignal,
-    day: { level: byRatio(days[0]), label: "Last 24 hours", detail: `${pct(days[0])} uptime` },
-    week: {
-      level: byRatio(worst),
-      label: "Last 7 days",
-      detail: worst >= GOOD ? `Every day ≥ ${GOOD}% uptime` : `Worst day ${pct(worst)} uptime`,
-    },
-  };
+  return { online: monitor.status === 2, blocks: blocks as MonitorUptime["blocks"] };
 }
 
 async function fetchAll(key: string): Promise<Map<string, MonitorUptime>> {
-  // Rolling 24 h windows, newest first: [now - 24 h, now], [now - 48 h, now - 24 h], …
+  // Three 8-hour blocks ending now, oldest first: [now-24h, now-16h], [now-16h, now-8h], [now-8h, now].
   const now = Math.floor(Date.now() / 1000);
-  const ranges = Array.from({ length: 7 }, (_, k) => `${now - DAY * (k + 1)}_${now - DAY * k}`).join("-");
+  const ranges = [2, 1, 0].map((k) => `${now - BLOCK * (k + 1)}_${now - BLOCK * k}`).join("-");
 
   const res = await fetch(API, {
     method: "POST",
