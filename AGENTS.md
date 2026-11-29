@@ -222,6 +222,9 @@ Each entry (`certifications` in `site-data.ts`) has a name, `issuer`, `logo`, da
 name, and the same scroll-in with the logo popping in.
 - **Logos:** CompTIA, Oracle, Neo4j and GitHub are the Simple Icons paths in each brand's colour
   (Oracle in its current Oracle Red; GitHub near-black / near-white per theme, as `github-dark.svg`).
+  Galaxy Training Australia (RSA) is its oval "GTA" mark, traced with potrace from a 2000 px
+  black-and-white JPG supplied by the owner (their site blocks automated downloads); near-black /
+  near-white per theme like GitHub (`gta.svg` / `gta-dark.svg`).
 - **Their own slot:** `<OrgLogo size="sm">`, 56 × 36 px, as wide as the Experience slot so the logo
   columns line up, but shorter for the compact rows. Optical sizing works the same way, but `T`
   is worked out over the certification marks alone, so the wide CompTIA wordmark can't shrink the

@@ -36,6 +36,15 @@ export const LOGO_METRICS = {
       "dark": 0.808
     }
   },
+  "gta": {
+    "src": "/logos/gta.svg",
+    "darkSrc": "/logos/gta-dark.svg",
+    "aspect": 2.7676,
+    "footprint": {
+      "light": 0.8389,
+      "dark": 0.8387
+    }
+  },
   "jsut": {
     "src": "/logos/jsut.png",
     "aspect": 0.8203,
