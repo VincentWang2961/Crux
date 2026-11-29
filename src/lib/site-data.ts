@@ -239,6 +239,8 @@ export const projects: Project[] = [
     kind: "Job-mail automation · in testing",
     period: "2026",
     stack: ["n8n", "Python", "FastAPI", "PostgreSQL", "OpenAI API"],
+    // Monitors the n8n health webhook through the tunnel; the hostname stays off the site.
+    uptime: { monitor: "804841606", subject: "AutoMailing" },
     summary:
       "A self-hosted job-mail assistant that classifies incoming email with an LLM, forwards interview and assessment " +
       "invites with a drafted reply, and can send that reply after a ten-minute hold once every safety check passes.",

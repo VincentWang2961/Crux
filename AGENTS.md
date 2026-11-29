@@ -300,7 +300,7 @@ description, in the space the last line leaves free.
   card. The page can't scroll while the dialog is open.
 - Don't transform the `<dialog>` itself.
 
-### Projects → status lights (Crux, home lab)
+### Projects → status lights (Crux, home lab, AutoMailing)
 
 A project card with `uptime: { monitor, subject }` in `projects` shows three small lights in its
 description row: bright green, orange or red only. `monitor` is the UptimeRobot monitor ID (the number
@@ -310,6 +310,7 @@ in its dashboard URL); `subject` names it in the spoken label ("Website status, 
 | --- | --- | --- |
 | Crux | `804588170` | vincentwang.au |
 | Personal Home Lab | `804697004` | nas.vincentwang.au |
+| AutoMailing | `804841606` | the n8n health webhook (`/webhook/jobmail-health`); hostname kept off the site |
 
 The three lights are a **timeline of the last 24 hours**: three 8-hour blocks, oldest on the left,
 newest on the right (16–24 h ago · 8–16 h ago · last 8 hours). The breathing wave runs the same way,
