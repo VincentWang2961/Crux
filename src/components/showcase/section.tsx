@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
-// Shared frame for the CV sections between the hero and the globe. On `md` and up the
-// title sits in a narrow left column; on phones it stacks above the content. The mono
+// Shared frame for the CV sections between the hero and the globe. On `lg` and up the
+// title sits in a narrow left column; below that (phones, iPad portrait) it stacks above
+// the content, so the content keeps the full width instead of losing 12 rem to the title. The mono
 // "$ command" line echoes the terminal style of the hero.
 export function Section({
   id,
@@ -18,7 +19,7 @@ export function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="grid scroll-mt-8 gap-5 border-t pt-8 md:grid-cols-[10rem_1fr] md:gap-10 md:pt-10"
+      className="grid scroll-mt-8 gap-5 border-t pt-8 md:pt-10 lg:grid-cols-[10rem_1fr] lg:gap-10"
     >
       <SectionHeader id={id} command={command} title={title} />
       <div className="min-w-0">{children}</div>

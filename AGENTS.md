@@ -112,7 +112,7 @@ Intro animation: pure CSS, no JS, and the whole sequence finishes in about 2 s. 
 
 Between the hero and the globe, `page.tsx` renders About, Experience, Projects, Skills, Education and
 Certifications from `src/components/showcase/cv-sections.tsx`. Each uses the shared `Section` frame
-(`section.tsx`): a mono `$ command` line and the title, in a left column from `md` up, stacked on phones.
+(`section.tsx`): a mono `$ command` line and the title, in a left column from `lg` up, stacked above the content below that (phones, iPad portrait). In About the portrait floats right of the opening paragraphs and the text wraps under it; on phones it sits above the text.
 Section bodies are separated by top borders.
 - All copy comes from Vincent's CV and lives in `site-data.ts` (`profile`, `experience`, `projects`,
   `skillGroups`, `education`, `certifications`). It is in **British English**.

@@ -87,66 +87,63 @@ export function About() {
   return (
     <Reveal>
       <Section id="about" command="cat about.md" title="About">
-        <div className="grid gap-8 sm:grid-cols-[minmax(0,1fr)_11rem] sm:items-start sm:gap-10 md:grid-cols-[minmax(0,1fr)_14rem]">
-          <div className="min-w-0">
-            <div className="flex flex-col gap-4">
-              {profile.intro.map((para, n) => (
-                <p
-                  key={n}
-                  style={at(1 + n * 0.5)}
-                  className="reveal text-[1.0625rem] leading-relaxed text-pretty text-foreground/85 sm:text-lg sm:leading-relaxed"
-                >
-                  {para}
-                </p>
-              ))}
-            </div>
-
-            <ul aria-label="Highlights" className="mt-6 flex flex-wrap gap-2">
-              {profile.tags.map((tag, n) => (
-                <li
-                  key={tag}
-                  style={at(2 + n * 0.35)}
-                  className="reveal inline-flex h-8 items-center rounded-full border bg-muted/50 px-3 text-sm"
-                >
-                  {tag}
-                </li>
-              ))}
-            </ul>
-
-            <ul
-              aria-label="Contact"
-              style={at(2 + profile.tags.length * 0.35 + 0.5)}
-              className="reveal mt-8 grid gap-x-6 gap-y-1 border-t border-dashed pt-5 sm:grid-cols-[repeat(2,auto)] sm:justify-start"
+        {/* The photo floats right of the opening paragraphs and the text wraps under it, so
+            the text never becomes a long narrow column beside an empty photo column.
+            Phones: the photo stands alone above the text, at a modest width. */}
+        <div className="min-w-0 flow-root">
+          <PortraitPrint className="mb-6 w-40 sm:float-right sm:mb-4 sm:ml-8 sm:w-44 lg:w-52" />
+          {profile.intro.map((para, n) => (
+            <p
+              key={n}
+              style={at(1 + n * 0.5)}
+              className="reveal mt-4 text-[1.0625rem] leading-relaxed text-pretty text-foreground/85 first-of-type:mt-0 sm:text-lg sm:leading-relaxed"
             >
-              {profile.contacts.map((c) => {
-                const Icon = CONTACT_ICON[c.icon];
-                const external = c.href.startsWith("http");
-                return (
-                  <li key={c.label} className="flex min-h-10 min-w-0 items-center gap-2.5 text-sm">
-                    <Icon aria-hidden stroke={1.6} className="size-[1.125rem] shrink-0 text-muted-foreground" />
-                    <span className="shrink-0 text-muted-foreground">{c.label}:</span>
-                    <a
-                      href={c.href}
-                      lang={c.lang}
-                      {...(external && { target: "_blank", rel: "noreferrer" })}
-                      className="group inline-flex min-w-0 items-center gap-1 font-medium underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground"
-                    >
-                      <span className="truncate">{c.value}</span>
-                      {external && (
-                        <ArrowUpRight
-                          aria-hidden
-                          className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-(--dur-2) ease-move group-hover:-translate-y-px group-hover:translate-x-px"
-                        />
-                      )}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+              {para}
+            </p>
+          ))}
 
-          {/* Phones: the photo comes first, at a modest width. */}
-          <PortraitPrint className="order-first w-40 sm:order-none sm:w-auto" />
+        <ul aria-label="Highlights" className="clear-both pt-6 flex flex-wrap gap-2">
+          {profile.tags.map((tag, n) => (
+            <li
+              key={tag}
+              style={at(2 + n * 0.35)}
+              className="reveal inline-flex h-8 items-center rounded-full border bg-muted/50 px-3 text-sm"
+            >
+              {tag}
+            </li>
+          ))}
+        </ul>
+
+        <ul
+          aria-label="Contact"
+          style={at(2 + profile.tags.length * 0.35 + 0.5)}
+          className="reveal mt-8 grid gap-x-6 gap-y-1 border-t border-dashed pt-5 sm:grid-cols-[repeat(2,auto)] sm:justify-start"
+        >
+          {profile.contacts.map((c) => {
+            const Icon = CONTACT_ICON[c.icon];
+            const external = c.href.startsWith("http");
+            return (
+              <li key={c.label} className="flex min-h-10 min-w-0 items-center gap-2.5 text-sm">
+                <Icon aria-hidden stroke={1.6} className="size-[1.125rem] shrink-0 text-muted-foreground" />
+                <span className="shrink-0 text-muted-foreground">{c.label}:</span>
+                <a
+                  href={c.href}
+                  lang={c.lang}
+                  {...(external && { target: "_blank", rel: "noreferrer" })}
+                  className="group inline-flex min-w-0 items-center gap-1 font-medium underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground"
+                >
+                  <span className="truncate">{c.value}</span>
+                  {external && (
+                    <ArrowUpRight
+                      aria-hidden
+                      className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-(--dur-2) ease-move group-hover:-translate-y-px group-hover:translate-x-px"
+                    />
+                  )}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
         </div>
       </Section>
     </Reveal>
