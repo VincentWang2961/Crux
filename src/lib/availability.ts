@@ -5,9 +5,8 @@
 // (`AVAILABILITY_SLOT_HOURS`, 1 or 2 h). Because storage is blocks, not slots, the slot
 // size and visible hours can change without migrating data.
 //
-// Everything goes through `getAvailability()`. Today the source is generated demo data;
-// when the admin page and write API arrive, replace `demoSource` with a real
-// `AvailabilitySource` and nothing else has to change. See "Availability" in AGENTS.md.
+// Everything goes through `getAvailability()`: the standing weekly pattern below, with any
+// day saved in the admin editor taking its place. See "Availability" in AGENTS.md.
 
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -98,46 +97,31 @@ export function weekdayIndex(date: string): number {
 const hhmm = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
 const RANK: Record<AvailabilityStatus, number> = { available: 0, limited: 1, unavailable: 2 };
 
-// ---- Demo data (replace with a real source) ----------------------------------------
+// ---- Standing weekly pattern ---------------------------------------------------------
+//
+// Vincent's default week, used for every day that hasn't been saved in the admin editor
+// (a saved day replaces it for that date only). Every day: 02:00-08:00 unavailable.
+// Monday and Sunday also 15:00-23:00 limited. Everything else is DEFAULT_STATUS (available).
 
-type DemoBlock = Omit<AvailabilityBlock, "date">;
-const NIGHT: DemoBlock[] = [
-  { start: "00:00", end: "07:00", status: "unavailable", note: "Asleep" },
-  { start: "07:00", end: "08:00", status: "limited", note: "Early morning" },
-  { start: "22:00", end: "23:00", status: "limited", note: "Late evening" },
-  { start: "23:00", end: "24:00", status: "unavailable", note: "Asleep" },
-];
-const WEEKDAY: DemoBlock[] = [
-  ...NIGHT,
-  { start: "09:00", end: "17:00", status: "unavailable", note: "At work" },
-  { start: "17:00", end: "19:00", status: "limited", note: "Commuting, messages only" },
-];
+type WeeklyBlock = Omit<AvailabilityBlock, "date">;
+const NIGHT: WeeklyBlock = { start: "02:00", end: "08:00", status: "unavailable" };
+const EVENING: WeeklyBlock = { start: "15:00", end: "23:00", status: "limited" };
 // Monday … Sunday.
-const DEMO_WEEK: DemoBlock[][] = [
-  WEEKDAY,
-  [...WEEKDAY, { start: "19:00", end: "21:00", status: "unavailable", note: "Gym" }],
-  WEEKDAY,
-  WEEKDAY,
-  [...NIGHT, { start: "09:00", end: "15:00", status: "unavailable", note: "At work" }, { start: "15:00", end: "18:00", status: "limited" }],
-  [...NIGHT, { start: "10:00", end: "13:00", status: "limited", note: "Out and about" }],
-  [...NIGHT, { start: "14:00", end: "18:00", status: "unavailable", note: "Family time" }],
+const WEEKLY: WeeklyBlock[][] = [
+  [NIGHT, EVENING],
+  [NIGHT],
+  [NIGHT],
+  [NIGHT],
+  [NIGHT],
+  [NIGHT],
+  [NIGHT, EVENING],
 ];
-// One-off overrides, keyed by offset from today (replace that day).
-const DEMO_OVERRIDES: Record<number, DemoBlock[]> = {
-  3: [{ start: "00:00", end: "24:00", status: "unavailable", note: "Travelling" }],
-  4: [
-    ...NIGHT,
-    { start: "00:00", end: "12:00", status: "unavailable", note: "Travelling" },
-    { start: "12:00", end: "18:00", status: "limited", note: "On the road" },
-  ],
-  6: [...NIGHT, { start: "12:00", end: "24:00", status: "unavailable", note: "Away" }],
-};
 
-const demoSource: AvailabilitySource = {
+const weeklySource: AvailabilitySource = {
   async getRange(from, to) {
     const blocks: AvailabilityBlock[] = [];
-    for (let date = from, i = 0; date <= to; date = addDays(date, 1), i++) {
-      for (const b of DEMO_OVERRIDES[i] ?? DEMO_WEEK[weekdayIndex(date)]) blocks.push({ date, ...b });
+    for (let date = from; date <= to; date = addDays(date, 1)) {
+      for (const b of WEEKLY[weekdayIndex(date)]) blocks.push({ date, ...b });
     }
     return blocks;
   },
@@ -146,8 +130,7 @@ const demoSource: AvailabilitySource = {
 // ---- File storage (what the admin page writes) ---------------------------------------
 //
 // One JSON file: { "days": { "YYYY-MM-DD": Block[] (without date) } }. A stored day
-// replaces that whole day; days never saved fall back to the demo template above, so the
-// site shows something sensible before the first edit. An empty array is a saved day with
+// replaces that whole day; days never saved fall back to the weekly pattern above. An empty array is a saved day with
 // no blocks (all `DEFAULT_STATUS`). Lives in AVAILABILITY_DATA_DIR (default ./data), which
 // the Docker setup mounts as a named volume so edits survive rebuilds.
 
@@ -176,7 +159,7 @@ async function writeStore(store: StoredFile) {
 
 const fileSource: AvailabilitySource = {
   async getRange(from, to) {
-    const [store, template] = await Promise.all([readStore(), demoSource.getRange(from, to)]);
+    const [store, template] = await Promise.all([readStore(), weeklySource.getRange(from, to)]);
     const blocks = template.filter((b) => !(b.date in store.days));
     for (const [date, own] of Object.entries(store.days)) {
       if (date >= from && date <= to) for (const b of own) blocks.push({ date, ...b });

@@ -623,7 +623,7 @@ week (for example Sat 14 to Sat 21). This is a rolling window of 8 days.
 
 | File | Role |
 | --- | --- |
-| `src/lib/availability.ts` | Types, the `AvailabilitySource` interface, the date and time helpers, the demo template, file storage, `getAvailability()`, `validateUpdates()` and `saveAvailabilityDays()`. |
+| `src/lib/availability.ts` | Types, the `AvailabilitySource` interface, the date and time helpers, the standing weekly pattern, file storage, `getAvailability()`, `validateUpdates()` and `saveAvailabilityDays()`. |
 | `src/components/showcase/availability-status.tsx` | Server wrapper. It renders the pill at request time, through `connection()` inside `<Suspense>`, so the rest of the hero stays static (the route is partially prerendered). The fallback is an empty pill outline. |
 | `src/components/showcase/availability-pill.tsx` | Client component: the pill, the panel and the timeline bars. |
 | `src/app/api/availability/route.ts` | `GET /api/availability` returns the same `AvailabilityWindow` as JSON (`no-store`). |
@@ -675,8 +675,10 @@ week (for example Sat 14 to Sat 21). This is a rolling window of 8 days.
 - Dates are `YYYY-MM-DD` strings in `AVAILABILITY_TIMEZONE` (`Australia/Perth`). Date arithmetic and
   formatting use UTC.
 
-**Demo data:** `demoSource` provides a weekly pattern (nights, work, evenings, weekends) plus a few
-overrides, keyed by their offset from today.
+**Weekly pattern:** `weeklySource` (`WEEKLY` in `availability.ts`) is Vincent's standing week and
+fills every day not saved in the editor: 02:00–08:00 unavailable every day, 15:00–23:00 limited on
+Monday and Sunday, available otherwise. To change the permanent schedule, edit `WEEKLY`; for a
+one-off change, save that day in the admin editor.
 
 ### Admin page (`/admin`) and write API
 
@@ -752,7 +754,7 @@ A deliberately simple page whose only job is editing availability.
 - The file holds `{ days: { "YYYY-MM-DD": Block[] } }`.
 - Writes are atomic: the file is written to a temp file, then renamed.
 - Days more than 30 days old are pruned.
-- A day that was never saved falls back to the demo template, so the site looks sensible before the first edit.
+- A day that was never saved falls back to the standing weekly pattern (`WEEKLY`).
   To make unsaved days plain `DEFAULT_STATUS` instead, drop the template from `fileSource.getRange`.
 - **Docker:** the image sets `AVAILABILITY_DATA_DIR=/app/data`, owned by `nextjs`.
   `docker-compose.yml` mounts the named volume `crux-data` there, so edits survive rebuilds.
