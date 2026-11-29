@@ -230,6 +230,22 @@ name, and the same scroll-in with the logo popping in.
   is worked out over the certification marks alone, so the wide CompTIA wordmark can't shrink the
   Experience and Education marks (which use `size="md"`, 56 × 48).
 
+### Projects → featured four and the fold
+
+The home page shows only the projects marked `featured: true` in `projects` (`site-data.ts`), in
+data order; keep it to four: Crux, Personal Home Lab, AutoMailing and the Smart Plant Caring System.
+Every other project folds away under a "Show N more projects" button (`project-more.tsx`).
+- **Unfolding:** the region grows by a `grid-template-rows: 0fr → 1fr` transition (no height is
+  measured), `--dur-4` with `ease-move`. The cards fade and rise in one after another
+  (`.project-more-item`, `--j` × 70 ms after a 120 ms beat, `ease-enter`); the chevron turns over.
+  Folding runs backwards in `--dur-3`, cards leaving together with `ease-exit`.
+- **Clipping:** the region clips only while moving or folded, so open cards keep their shadows.
+- **Folded = `inert`:** hidden cards are out of the tab order and the accessibility tree; the button
+  has `aria-expanded` / `aria-controls`.
+- **No jump:** folding while scrolled down into the extra cards first scrolls the section back into view.
+- Folded cards don't use `.reveal` (they animate on unfolding instead). Reduced motion: instant.
+- To promote a project, move `featured: true` to it (and off another).
+
 ### Projects → details panel
 
 A project with `details` in `projects` (`site-data.ts`) opens into a details panel: so far Crux,

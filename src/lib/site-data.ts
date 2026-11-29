@@ -169,6 +169,11 @@ export type Project = {
    */
   uptime?: { monitor: string; subject: string; maintenance?: boolean };
   /**
+   * Shown on the home page by default (keep it to four). The rest fold away under
+   * "Show N more projects" (project-more.tsx), in the order they appear here.
+   */
+  featured?: boolean;
+  /**
    * Opens the card into a details panel (project-flip.tsx). Everything fits on one page:
    * photo, overview, sections, stack and links. Only a project with more to say (several
    * services, say) adds `morePages`, which turns the panel into a pager.
@@ -192,6 +197,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     name: "Crux",
+    featured: true,
     kind: "Personal portfolio website",
     period: "2026–Present",
     stack: ["Next.js", "Tailwind CSS", "Docker", "Cloudflare Tunnel"],
@@ -225,6 +231,7 @@ export const projects: Project[] = [
   },
   {
     name: "Personal Home Lab",
+    featured: true,
     kind: "Self-hosted infrastructure",
     uptime: { monitor: "804697004", subject: "Home lab", maintenance: true }, // nas.vincentwang.au
     period: "Ongoing",
@@ -237,6 +244,7 @@ export const projects: Project[] = [
     // Private repository (VincentWang2961/AutoMailing), so no GitHub link. Copy comes from its
     // docs/job-mail; internal hostnames, paths and secrets are deliberately left out.
     name: "AutoMailing",
+    featured: true,
     kind: "Job-mail automation · in testing",
     period: "2026",
     stack: ["n8n", "Python", "FastAPI", "PostgreSQL", "OpenAI API"],
@@ -311,6 +319,7 @@ export const projects: Project[] = [
   },
   {
     name: "Smart Plant Caring System",
+    featured: true,
     kind: "IoT plant care platform · team of four",
     period: "2025",
     stack: ["ESP32-S3", "C/C++", "MQTT", "Flask", "GPT-4o"],

@@ -658,3 +658,36 @@ html.theme-switching::view-transition-new(root) {
     opacity: 0;
   }
 }
+
+/* Projects beyond the featured four (project-more.tsx). The region grows from 0fr to 1fr, so
+   its natural height is never measured; the cards fade and rise in one after another (--j)
+   while it opens, and leave together, quicker, while it folds. */
+.project-more {
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-3) var(--ease-move);
+}
+.project-more[data-open="true"] {
+  grid-template-rows: 1fr;
+  transition-duration: var(--dur-4);
+}
+.project-more-item {
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  transition:
+    opacity var(--dur-2) var(--ease-exit),
+    transform var(--dur-2) var(--ease-exit);
+}
+.project-more[data-open="true"] .project-more-item {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-3) var(--ease-enter),
+    transform var(--dur-4) var(--ease-enter);
+  transition-delay: calc(120ms + var(--j, 0) * 70ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-more,
+  .project-more-item {
+    transition: none !important;
+  }
+}

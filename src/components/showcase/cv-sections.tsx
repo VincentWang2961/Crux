@@ -17,6 +17,7 @@ import {
   education,
   experience,
   profile,
+  type Project,
   projects,
 } from "@/lib/site-data";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,7 @@ import { DetailsHint } from "./details-hint";
 import { OrgLogo } from "./org-logo";
 import { PortraitCard } from "./portrait-card";
 import { ProjectFlip } from "./project-flip";
+import { ProjectMore } from "./project-more";
 import { ProjectPager } from "./project-pager";
 import { Reveal } from "./reveal";
 import { Section } from "./section";
@@ -171,68 +173,84 @@ export function Experience() {
   );
 }
 
+// One project card: a details card (opens into its panel), a link, or a plain card.
+// `featured` cards scroll in with `.reveal`; the folded-away ones animate in project-more.tsx.
+function ProjectCard({ p, n, featured }: { p: Project; n: number; featured: boolean }) {
+  const card = (
+    <Card className="h-full transition-colors duration-(--dur-1) ease-move group-hover:bg-muted/50">
+      <CardHeader>
+        <div className="flex items-baseline justify-between gap-3">
+          <CardTitle className="flex items-center gap-1">
+            {p.name}
+            {p.href && !p.details && (
+              <ArrowUpRight className="size-4 text-muted-foreground transition-transform duration-(--dur-2) ease-move group-hover:-translate-y-px group-hover:translate-x-px" />
+            )}
+          </CardTitle>
+          {p.uptime?.maintenance ? (
+            <UptimeCorner monitor={p.uptime.monitor} fallback={<span className={period}>{p.period}</span>} />
+          ) : (
+            <span className={period}>{p.period}</span>
+          )}
+        </div>
+        <CardDescription className="flex items-center justify-between gap-3">
+          <span>
+            {p.kind}
+            {p.grade && ` · ${p.grade}`}
+          </span>
+          {p.uptime && <UptimeDots monitor={p.uptime.monitor} subject={p.uptime.subject} maintenance={p.uptime.maintenance} />}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex-1 text-sm leading-relaxed text-foreground/80">
+        {p.details ? <DetailsHint text={p.summary} /> : p.summary}
+      </CardContent>
+      <CardFooter className="flex flex-wrap gap-1.5">
+        {p.stack.map((t) => (
+          <Badge key={t} variant="outline">
+            {t}
+          </Badge>
+        ))}
+      </CardFooter>
+    </Card>
+  );
+  // Cards side by side arrive together and are staggered left to right.
+  const style = featured ? at(1 + n) : ({ "--j": n } as CSSProperties);
+  const motion = featured ? "reveal" : "project-more-item";
+  if (p.details) {
+    return (
+      <div className={motion} style={style}>
+        <ProjectFlip title={p.name} front={card} back={<ProjectDetails project={p} />} />
+      </div>
+    );
+  }
+  return p.href ? (
+    <a href={p.href} target="_blank" rel="noreferrer" className={cn("group", motion)} style={style}>
+      {card}
+    </a>
+  ) : (
+    <div className={motion} style={style}>
+      {card}
+    </div>
+  );
+}
+
 export function Projects() {
+  const featured = projects.filter((p) => p.featured);
+  const more = projects.filter((p) => !p.featured);
   return (
     <Reveal>
     <Section id="projects" command="ls projects/" title="Projects">
       <div className="grid gap-4 sm:grid-cols-2">
-        {projects.map((p, n) => {
-          const card = (
-            <Card className="h-full transition-colors duration-(--dur-1) ease-move group-hover:bg-muted/50">
-              <CardHeader>
-                <div className="flex items-baseline justify-between gap-3">
-                  <CardTitle className="flex items-center gap-1">
-                    {p.name}
-                    {p.href && !p.details && (
-                      <ArrowUpRight className="size-4 text-muted-foreground transition-transform duration-(--dur-2) ease-move group-hover:-translate-y-px group-hover:translate-x-px" />
-                    )}
-                  </CardTitle>
-                  {p.uptime?.maintenance ? (
-                    <UptimeCorner monitor={p.uptime.monitor} fallback={<span className={period}>{p.period}</span>} />
-                  ) : (
-                    <span className={period}>{p.period}</span>
-                  )}
-                </div>
-                <CardDescription className="flex items-center justify-between gap-3">
-                  <span>
-                    {p.kind}
-                    {p.grade && ` · ${p.grade}`}
-                  </span>
-                  {p.uptime && <UptimeDots monitor={p.uptime.monitor} subject={p.uptime.subject} maintenance={p.uptime.maintenance} />}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex-1 text-sm leading-relaxed text-foreground/80">
-                {p.details ? <DetailsHint text={p.summary} /> : p.summary}
-              </CardContent>
-              <CardFooter className="flex flex-wrap gap-1.5">
-                {p.stack.map((t) => (
-                  <Badge key={t} variant="outline">
-                    {t}
-                  </Badge>
-                ))}
-              </CardFooter>
-            </Card>
-          );
-          // Cards side by side arrive together and are staggered left to right.
-          const style = at(1 + n);
-          if (p.details) {
-            return (
-              <div key={p.name} className="reveal" style={style}>
-                <ProjectFlip title={p.name} front={card} back={<ProjectDetails project={p} />} />
-              </div>
-            );
-          }
-          return p.href ? (
-            <a key={p.name} href={p.href} target="_blank" rel="noreferrer" className="group reveal" style={style}>
-              {card}
-            </a>
-          ) : (
-            <div key={p.name} className="reveal" style={style}>
-              {card}
-            </div>
-          );
-        })}
+        {featured.map((p, n) => (
+          <ProjectCard key={p.name} p={p} n={n} featured />
+        ))}
       </div>
+      {more.length > 0 && (
+        <ProjectMore count={more.length}>
+          {more.map((p, n) => (
+            <ProjectCard key={p.name} p={p} n={n} featured={false} />
+          ))}
+        </ProjectMore>
+      )}
     </Section>
     </Reveal>
   );
