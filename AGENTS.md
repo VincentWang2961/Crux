@@ -842,6 +842,9 @@ Nodes will later be connected by line segments (e.g. replication / network topol
 
 - Commit as the local git user. **Do not add AI attribution** (no `Co-Authored-By: Claude`, no "Generated with …" lines) to commits or PRs.
 - Small, focused commits with imperative messages (e.g. `Add login form`).
+- **Commit as you go:** commit each meaningful step or feature as soon as it works (and is checked),
+  rather than holding everything back until the whole task is done. Each commit should stand on its
+  own: one idea, a message that says what changed, nothing half-finished.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
