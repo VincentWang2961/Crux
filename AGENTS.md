@@ -694,14 +694,15 @@ week (for example Sat 14 to Sat 21). This is a rolling window of 8 days.
 - Dates are `YYYY-MM-DD` strings in `AVAILABILITY_TIMEZONE` (`Australia/Perth`). Date arithmetic and
   formatting use UTC.
 
-**Weekly pattern:** `weeklySource` (`WEEKLY` in `availability.ts`) is Vincent's standing week and
-fills every day not saved in the editor: 02:00–08:00 unavailable every day, 15:00–23:00 limited on
-Monday and Sunday, available otherwise. To change the permanent schedule, edit `WEEKLY`; for a
-one-off change, save that day in the admin editor.
+**Weekly pattern:** `weeklySource` in `availability.ts` fills every day not painted in the editor from
+the `weekly` content section (default `weeklyAvailability` in `site-data.ts`: 02:00–08:00 unavailable
+every day, 15:00–23:00 limited on Monday and Sunday, available otherwise). Change the permanent
+schedule in the dashboard's "Weekly availability"; for a one-off change, paint that date.
 
 ### Admin page (`/admin`) and write API
 
-A deliberately simple page whose only job is editing availability.
+The admin dashboard: every content section of the site (see "Content editing" below) plus the
+availability painter, behind the hidden login.
 
 **Hidden entry from the hero** (`editable-name.tsx`)
 - "Vincent Wang!" in the heading types in with the intro, then stays editable like a terminal line.
@@ -746,7 +747,7 @@ A deliberately simple page whose only job is editing availability.
   each send an attempt, so one real login can count several times.
 - **Logout:** `DELETE /api/admin/login`.
 
-**Editor** (`src/components/admin/availability-editor.tsx`)
+**Availability editor** (`src/components/admin/availability-editor.tsx`, the dashboard's last tab)
 - Rows are the 8 days in the window, columns are hours.
 - To paint: pick a brush (a status, plus an optional note of up to 80 characters), then click or drag
   across hours.
@@ -773,7 +774,7 @@ A deliberately simple page whose only job is editing availability.
 - The file holds `{ days: { "YYYY-MM-DD": Block[] } }`.
 - Writes are atomic: the file is written to a temp file, then renamed.
 - Days more than 30 days old are pruned.
-- A day that was never saved falls back to the standing weekly pattern (`WEEKLY`).
+- A day that was never saved falls back to the standing weekly pattern (the `weekly` content section).
   To make unsaved days plain `DEFAULT_STATUS` instead, drop the template from `fileSource.getRange`.
 - **Docker:** the image sets `AVAILABILITY_DATA_DIR=/app/data`, owned by `nextjs`.
   `docker-compose.yml` mounts the named volume `crux-data` there, so edits survive rebuilds.
@@ -796,6 +797,47 @@ Dark mode is the `.dark` class on `<html>` (Tailwind `@custom-variant dark`, tok
 - `<html>` has `suppressHydrationWarning` because the script changes its class before hydration.
   `viewport.themeColor` tints the mobile browser chrome for each scheme.
 - The dark palette is dark grey, not pure black: `--background` is `oklch(0.235 0 0)`, about `#1e1e1e` (VS Code dark), and cards and muted surfaces step up slightly. If you change the background, keep `themeColor` in sync.
+
+## Content editing (admin dashboard)
+
+Everything on the home page is editable from `/admin` without touching code or rebuilding.
+
+| File | Role |
+| --- | --- |
+| `src/lib/site-data.ts` | The **defaults** for every section (and the types / option lists). |
+| `src/lib/content-schema.ts` | Client-safe. `SECTIONS`: each section's fields (type, label, help, limits, patterns, pick-lists), and `validateSection()`, which checks *and cleans* a value (trims, drops empty optional values and unknown keys). Used by both the form and the API. |
+| `src/lib/content.ts` | Server-only. `getContent()` = defaults with every saved section in its place; `saveSection()`, `resetSection()`, `getContentState()`. Storage: `content.json` in `AVAILABILITY_DATA_DIR` (the `crux-data` volume), `{ sections, updated }`, written atomically, cached by mtime. |
+| `src/app/page.tsx` | Renders the whole home page at request time (`connection()` inside `<Suspense>`) from `getContent()`, so a save shows on the next load. Components take their content as props. |
+| `src/app/api/content/[section]/route.ts` | Admin only. `PUT { value }` → `200 { value }` (cleaned) or `400 { errors }` keyed by path (`"2.details.overview"`); `DELETE` → back to the default. |
+| `src/lib/media.ts`, `src/app/api/admin/media/route.ts`, `src/app/media/[name]/route.ts` | Image uploads (JPEG / PNG / WebP, ≤ 15 MB, pixel size read from the header) saved to `<data>/media/` and served at `/media/<name>` (immutable cache). Names are slugged with a random suffix. |
+| `src/components/admin/admin-dashboard.tsx` | The dashboard shell: section list (pick-list on phones), unsaved dots, "edited" tags, `#section` in the URL, leave-page warning, log out. |
+| `src/components/admin/content-editor.tsx` | The schema-driven form. |
+
+**Sections:** Hero, About (paragraphs, tags, portrait, contacts), Experience, Projects (incl.
+featured, uptime lights and the full details panel with extra pages), Skills, Education,
+Certifications, Servers, Photos, Weekly availability — plus Availability by date.
+
+**Editor UX** (plain on purpose: usability over looks):
+- **Fields:** text (with a character counter), auto-growing long text, numbers, switches and
+  pick-lists. Short lists (tags, stack, roles) are one per line; long ones (paragraphs, bullet
+  points) are one box each with move / remove.
+- **Entries:** collapsible cards with move up / down, duplicate and delete (deleting asks first),
+  plus expand / collapse all.
+- **Images:** an upload button that fills in the path, width and height, with a thumbnail.
+- **JSON view:** the whole section as JSON, for bulk edits.
+- **Saving:** a sticky save bar while there are changes; Ctrl/⌘ S saves; discard. Save runs the
+  same validation as the server first, and every problem shows next to its field (cards with
+  problems open and are marked).
+- **Status:** each section shows whether it is still on the default or customised (with when);
+  "Reset to default" drops the saved copy.
+- **Defaults vs saved:** once a section is saved from the dashboard, the saved copy wins over
+  `site-data.ts`. Editing the default in code then changes nothing on the site until the section
+  is reset.
+- **Logos and skill icons** are pick-lists of the existing keys. A new organisation logo still
+  needs its file and a re-measure (see Logos), and a new skill icon needs a `SKILL_ICON` entry.
+
+**Adding a field:** add it to the type and default in `site-data.ts`, to the section in
+`content-schema.ts`, and use it in the component.
 
 ## Servers (globe, status list, scroll-driven stage)
 
