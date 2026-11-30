@@ -794,23 +794,55 @@ Dark mode is the `.dark` class on `<html>` (Tailwind `@custom-variant dark`, tok
   `viewport.themeColor` tints the mobile browser chrome for each scheme.
 - The dark palette is dark grey, not pure black: `--background` is `oklch(0.235 0 0)`, about `#1e1e1e` (VS Code dark), and cards and muted surfaces step up slightly. If you change the background, keep `themeColor` in sync.
 
-## Matrix globe (server deployment map)
+## Servers (globe, status list, scroll-driven stage)
 
-Purpose: shows where the maintainer's servers are deployed. Lives at the bottom of the home page.
+Purpose: shows where the maintainer's servers are, which one is serving this page, and each one's
+status. Lives at the bottom of the home page, before the photos.
 
 | File | Role |
 | --- | --- |
-| `src/components/showcase/matrix-globe.tsx` | Client component, Canvas 2D renderer (no three.js). Style reference: cloudflare.com "Region: Earth" globe, monochrome. Dense land-only dots on a Fibonacci sphere lattice (uniform, no pole artefacts), rim-darkening, drag/inertia/auto-rotate, node badges, labels. Tunables are constants at the top. |
-| `src/components/showcase/globe-section.tsx` | Section wrapper: the shared rule and `$ ls servers/` header (`SectionHeader`), then the globe floating on the page (no card). It scrolls in like the other sections; the globe grows in from 92 % (`.reveal-scale`). |
-| `src/lib/site-data.ts` → `SERVER_NODES` | Node list: `id`, `name`, `lat`, `lon`, `label` quadrant (`ne/nw/se/sw`) to keep name tags from overlapping. |
-| `src/lib/land-mask.ts` | Generated 0.5° land/ocean bitmap (Natural Earth 50m, scanline-rasterised); each dot samples its centre against it. Regenerate with `scripts/gen-land-mask.mjs`; never edit by hand. |
+| `src/components/showcase/globe-section.tsx` | Server Component: the shared rule and `$ ls servers/` header, then `ServersStage` with the servers and the current server id from `lib/servers.ts`. |
+| `src/components/showcase/servers-stage.tsx` | Client: the scroll-driven stage (below), the "Connected via" block, three headline numbers (countries, mirrors, operational) and one row per server (code, city, country, coordinates, status, a Connected or Mirror tag). Hovering / focusing a row turns the globe to it; tapping pins that focus. |
+| `src/components/showcase/matrix-globe.tsx` | Client, Canvas 2D renderer (no three.js). Style reference: cloudflare.com "Region: Earth", monochrome. Takes `nodes`, `currentId` and a `control` ref (`progress`, `focusId`). |
+| `src/lib/servers.ts` | Server-only: `getServers()` = `SERVER_NODES` plus a status each, and `getCurrentServerId()`. |
+| `src/lib/site-data.ts` → `SERVER_NODES` | `id`, `code` (SIN …), `name`, `country`, `lat`, `lon`, `label` quadrant, `mirror?`. |
+| `src/lib/land-mask.ts` | Generated 0.5° land/ocean bitmap (Natural Earth 50m); regenerate with `scripts/gen-land-mask.mjs`, never edit by hand. |
 
-Design rules: monochrome only — very light grey sphere (no graticule); land is a
-dense field of small grey dots (no ocean dots) that grow more opaque towards the rim; nodes are
-white badges with a dark border; no country borders; labels are dark pills with white sans-serif
-text.
-Server-only values must not be imported from the `"use client"` file into Server Components — keep
-shared data in `site-data.ts`.
+**Scroll-driven stage** (Apple-style: one `progress` number, 0 → 1, mapped through easing curves,
+so it plays backwards when you scroll up). Breakpoints are the `stage` custom variant in
+`globals.css` and `STAGE_QUERY` in `servers-stage.tsx`; keep them in step.
+- **Large windows** (≥ 64rem wide, ≥ 40rem tall, motion allowed): a 36rem stage is pinned in the middle
+  of the viewport inside a track 130svh longer (no empty band before it pins). The globe grows in
+  from 85 % and fades from 30 % while it spins in from 110° away onto the current server; then it
+  slides left, the current server lights up, and the summary, numbers and rows slide in one by one.
+- **Phones, tablets, short windows:** no pin. The globe's spin-in and growth follow its own position in
+  the viewport, and each block below fades up as it is reached. Globe above, list below.
+- **Reduced motion:** final state, nothing tied to the scroll.
+
+**Globe design:**
+- **Glass ball:** a translucent sphere; the far side's land shows through as bigger, fainter dots.
+  A soft ground-shadow ellipse sits under it.
+- **Dots:** land only (no ocean, no graticule, no borders), dense small dots on a Fibonacci lattice,
+  more opaque towards the rim.
+- **Nodes:** white badges with a dark border and a pulse. The current server is inked in, pulses twice,
+  and its pill cross-fades to an inverted "Name · connected".
+- **Theme and labels:** light and dark palettes, read from `<html class="dark">` every frame. Pills
+  stay inside the canvas.
+- **No idle rotation:** it never turns on its own (it would compete with the text for attention).
+  It only moves with the scroll, on hover / focus of a row, or by dragging. After a drag it eases
+  back to the focused node.
+
+**Interfaces for later:**
+- **Status API:** `getServerStatuses()` in `lib/servers.ts` returns `"operational"` for every node
+  for now. Fetch the real API there (cache like `uptime.ts`) and render the section at request time
+  (`connection()` inside `<Suspense>`); the UI needs no change. Statuses: operational / degraded /
+  down / unknown.
+- **Current server:** each deployment can set `SERVER_ID` (a node id); otherwise the first
+  `mirror: true` node is used (today only Singapore, SIN). To add a mirror, set `mirror: true` on its
+  node and `SERVER_ID` on that deployment.
+
+Server-only values must not be imported from the `"use client"` files into Server Components —
+keep shared data in `site-data.ts`.
 
 ### Planned: links between server nodes (not implemented yet)
 
@@ -820,8 +852,8 @@ Nodes will later be connected by line segments (e.g. replication / network topol
 - Render links as **great-circle arcs**: slerp between the two node unit vectors, lift the midpoint
   slightly above the surface (scale by ~1.05–1.15 depending on distance) so arcs read as 3D, and
   hide/fade segments whose rotated `z <= 0` (back side of the globe).
-- Insert drawing at the `[Future] SERVER_LINKS` comment in `matrix-globe.tsx` — after land dots,
-  before node markers and labels — keeping the white/grey palette (optionally an animated dash).
+- Insert drawing at the `[Future] SERVER_LINKS` comment in `matrix-globe.tsx` — after the near-side
+  land dots, before node markers and labels — using the active palette (optionally an animated dash).
 
 ## Environment variables
 
@@ -836,6 +868,7 @@ Nodes will later be connected by line segments (e.g. replication / network topol
 | `ADMIN_SESSION_SECRET` | `admin-auth.ts` | At least 32 random characters; signs the admin session cookie. Changing it logs everyone out. |
 | `ANTHROPIC_API_KEY` | `npm run translate` only | Claude API key for post translation (local shell, not the container). |
 | `UPTIMEROBOT_API_KEY` | `src/lib/uptime.ts` | UptimeRobot **read-only** Main API key for the project cards' status lights. Server-only; kept in the local `.env` and set by hand on the deployment, never committed. Unset → the lights are hidden. |
+| `SERVER_ID` | `src/lib/servers.ts` | Optional: which `SERVER_NODES` id this deployment is (the "connected" server). Unset → the first `mirror: true` node. |
 | `AVAILABILITY_DATA_DIR` | `availability.ts` | Folder for `availability.json` (default `./data`; `/app/data` in Docker). |
 
 ## Git conventions

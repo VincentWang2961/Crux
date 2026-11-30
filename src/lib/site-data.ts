@@ -476,24 +476,29 @@ export const certifications: CertificationItem[] = [
   { name: "Responsible Service of Alcohol (RSA)", issuer: "Galaxy Training Australia Pty. Ltd.", logo: "gta", date: "Nov 2024" },
 ];
 
-// Server deployment locations shown on the matrix globe (see AGENTS.md → "Matrix globe").
-// `id` is stable and will be referenced by future SERVER_LINKS (node-to-node arcs).
-// `label` picks the quadrant the name tag is drawn in, to avoid overlaps.
+// Server deployment locations: the matrix globe and the list beside it (see AGENTS.md →
+// "Servers"). `id` is stable and will be referenced by future SERVER_LINKS (node-to-node
+// arcs). `code` is the short region code shown in the list and on the current node.
+// `label` picks the quadrant the name tag is drawn in, to avoid overlaps. `mirror: true`
+// marks a server that hosts a copy of this site and can therefore be the one serving it.
 export type LabelPlacement = "ne" | "nw" | "se" | "sw";
 
 export type ServerNode = {
   id: string;
+  code: string;
   name: string;
+  country: string;
   lat: number;
   lon: number;
   label: LabelPlacement;
+  mirror?: boolean;
 };
 
 export const SERVER_NODES: ServerNode[] = [
-  { id: "shanghai", name: "Shanghai", lat: 31.23, lon: 121.47, label: "ne" },
-  { id: "singapore", name: "Singapore", lat: 1.35, lon: 103.82, label: "nw" },
-  { id: "perth", name: "Perth", lat: -31.95, lon: 115.86, label: "sw" },
-  { id: "sydney", name: "Sydney", lat: -33.87, lon: 151.21, label: "se" },
+  { id: "singapore", code: "SIN", name: "Singapore", country: "Singapore", lat: 1.35, lon: 103.82, label: "nw", mirror: true },
+  { id: "shanghai", code: "SHA", name: "Shanghai", country: "China", lat: 31.23, lon: 121.47, label: "ne" },
+  { id: "perth", code: "PER", name: "Perth", country: "Australia", lat: -31.95, lon: 115.86, label: "sw" },
+  { id: "sydney", code: "SYD", name: "Sydney", country: "Australia", lat: -33.87, lon: 151.21, label: "se" },
 ];
 
 // Photography & travel (bottom of the home page). Drop photos into public/photos/

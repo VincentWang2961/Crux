@@ -3,6 +3,9 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* The pinned, scroll-driven Servers stage (servers-stage.tsx, STAGE_QUERY): large, tall enough
+   windows with motion allowed. Keep the two in step. */
+@custom-variant stage (@media (min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference));
 
 /*
  * Motion tokens: every animation uses these curves and durations (mirrored in
@@ -690,4 +693,16 @@ html.theme-switching::view-transition-new(root) {
   .project-more-item {
     transition: none !important;
   }
+}
+
+/* Servers list: an operational server's dot breathes softly (servers-stage.tsx). */
+@keyframes server-dot {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--c) 45%, transparent); }
+  50% { box-shadow: 0 0 0 4px color-mix(in oklab, var(--c) 0%, transparent); }
+}
+.server-dot {
+  animation: server-dot 2.4s var(--ease-swap) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .server-dot { animation: none; }
 }

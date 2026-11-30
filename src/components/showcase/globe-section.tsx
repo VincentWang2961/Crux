@@ -1,20 +1,19 @@
-import type { CSSProperties } from "react";
-import { MatrixGlobe } from "./matrix-globe";
-import { Reveal } from "./reveal";
+import { getServers } from "@/lib/servers";
 import { SectionHeader } from "./section";
+import { ServersStage } from "./servers-stage";
 
-// Servers: the same rule and "$ command" header as the other sections, then the globe
-// floating on the page background (no card), centred. It scrolls in like the rest: the
-// header rises, then the globe grows in from 92 % (`.reveal-scale`).
-export function GlobeSection() {
+// Servers: the same rule and "$ command" header as the other sections, then the scroll-driven
+// stage: the translucent globe and, beside it (below it on phones), the current connection,
+// a few headline numbers and every server with its status. See servers-stage.tsx.
+// Status is preset in lib/servers.ts until a status API is connected.
+export async function GlobeSection() {
+  const { servers, currentId } = await getServers();
   return (
-    <Reveal>
-      <section id="servers" aria-labelledby="servers-title" className="scroll-mt-8 border-t pt-8 md:pt-10">
-        <SectionHeader id="servers" command="ls servers/" title="Servers" />
-        <div className="reveal reveal-scale mt-6 flex justify-center md:mt-8" style={{ "--i": 1.5 } as CSSProperties}>
-          <MatrixGlobe />
-        </div>
-      </section>
-    </Reveal>
+    <section id="servers" aria-labelledby="servers-title" className="scroll-mt-8 border-t pt-8 md:pt-10">
+      <SectionHeader id="servers" command="ls servers/" title="Servers" />
+      <div className="mt-6 md:mt-8">
+        <ServersStage servers={servers} currentId={currentId} />
+      </div>
+    </section>
   );
 }
