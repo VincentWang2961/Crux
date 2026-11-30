@@ -39,7 +39,7 @@ function toBlocks(slots: AvailabilitySlot[]): DayUpdate["blocks"] {
 
 const key = (s: AvailabilitySlot) => `${s.status}|${s.note ?? ""}`;
 
-export function AvailabilityEditor({ data }: { data: AvailabilityWindow }) {
+export function AvailabilityEditor({ data, embedded = false }: { data: AvailabilityWindow; embedded?: boolean }) {
   const router = useRouter();
   const [days, setDays] = useState(data.days);
   const [brush, setBrush] = useState<AvailabilityStatus>("unavailable");
@@ -120,18 +120,26 @@ export function AvailabilityEditor({ data }: { data: AvailabilityWindow }) {
       <header className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
           <p className="text-xs text-muted-foreground">$ crux admin availability</p>
-          <h1 className="mt-1 font-sans text-lg font-semibold tracking-tight">Availability</h1>
+          {embedded ? (
+            <h2 className="mt-1 font-sans text-xl font-semibold tracking-tight">Availability by date</h2>
+          ) : (
+            <h1 className="mt-1 font-sans text-lg font-semibold tracking-tight">Availability</h1>
+          )}
         </div>
         <div className="flex items-center gap-4 text-xs">
           <span className="text-muted-foreground">
             {data.timezone.split("/").pop()} · {data.now}
           </span>
-          <Link href="/" className="underline-offset-4 hover:underline">
-            view site
-          </Link>
-          <button type="button" onClick={logout} className="underline-offset-4 hover:underline">
-            log out
-          </button>
+          {!embedded && (
+            <>
+              <Link href="/" className="underline-offset-4 hover:underline">
+                view site
+              </Link>
+              <button type="button" onClick={logout} className="underline-offset-4 hover:underline">
+                log out
+              </button>
+            </>
+          )}
         </div>
       </header>
 
