@@ -1,4 +1,8 @@
-// Content for the home page, taken from Vincent's CV. British English throughout.
+// Default content for the home page, taken from Vincent's CV. British English throughout.
+// The site renders `getContent()` (src/lib/content.ts): these defaults, with any section
+// saved from the admin dashboard (/admin → Content) taking their place. Edit a section here
+// to change its default; once it has been saved from the dashboard, the saved copy wins until
+// it is reset there.
 
 // Hero (first screen). British English copy.
 export const hero = {
@@ -30,8 +34,10 @@ export type Portrait = {
   taken?: string;
 };
 
+export const CONTACT_ICONS = ["mail", "linkedin", "github", "steam"] as const;
+
 export type Contact = {
-  icon: "mail" | "linkedin" | "github" | "steam";
+  icon: (typeof CONTACT_ICONS)[number];
   label: string;
   value: string;
   href: string;
@@ -84,19 +90,10 @@ export const profile = {
   ] as Contact[],
 };
 
-/** Organisation marks drawn by org-logo.tsx (Experience and Education). */
-export type OrgLogoKey =
-  | "outlier"
-  | "woolworths"
-  | "cfaa"
-  | "uber"
-  | "uwa"
-  | "jsut"
-  | "comptia"
-  | "oracle"
-  | "neo4j"
-  | "github"
-  | "gta";
+/** Organisation marks drawn by org-logo.tsx (Experience, Education, Certifications). Each needs
+ *  a file in public/logos/ and an entry in logo-metrics.ts (scripts/measure-logos.py). */
+export const ORG_LOGO_KEYS = ["outlier", "woolworths", "cfaa", "uber", "uwa", "jsut", "comptia", "oracle", "neo4j", "github", "gta"] as const;
+export type OrgLogoKey = (typeof ORG_LOGO_KEYS)[number];
 
 export type ExperienceItem = {
   role: string;
@@ -356,12 +353,10 @@ export const projects: Project[] = [
 
 // Skills (skill-grid.tsx): groups of icon chips. `icon` is a key of SKILL_ICON there (Tabler
 // outline icons: brand marks where the tool has one, a plain symbol otherwise).
-export type SkillIcon =
-  | "windows" | "office" | "directory" | "policy" | "imaging" | "hardware" | "printer"
-  | "network" | "router" | "vpn" | "firewall" | "certificate" | "cloudflare"
-  | "ubuntu" | "docker" | "ssh" | "nas" | "backup" | "aws" | "azure"
-  | "python" | "typescript" | "nextjs" | "react" | "bash" | "git" | "database" | "mysql" | "graph"
-  | "docs" | "accessibility" | "jira" | "asana" | "support" | "team";
+export const SKILL_ICONS = [
+  "windows", "office", "directory", "policy", "imaging", "hardware", "printer", "network", "router", "vpn", "firewall", "certificate", "cloudflare", "ubuntu", "docker", "ssh", "nas", "backup", "aws", "azure", "python", "typescript", "nextjs", "react", "bash", "git", "database", "mysql", "graph", "docs", "accessibility", "jira", "asana", "support", "team",
+] as const;
+export type SkillIcon = (typeof SKILL_ICONS)[number];
 
 export type Skill = { name: string; icon: SkillIcon };
 export type SkillGroup = { area: string; items: Skill[] };
@@ -481,7 +476,8 @@ export const certifications: CertificationItem[] = [
 // arcs). `code` is the short region code shown in the list and on the current node.
 // `label` picks the quadrant the name tag is drawn in, to avoid overlaps. `mirror: true`
 // marks a server that hosts a copy of this site and can therefore be the one serving it.
-export type LabelPlacement = "ne" | "nw" | "se" | "sw";
+export const LABEL_PLACEMENTS = ["ne", "nw", "se", "sw"] as const;
+export type LabelPlacement = (typeof LABEL_PLACEMENTS)[number];
 
 export type ServerNode = {
   id: string;
@@ -525,3 +521,21 @@ export const PHOTOS: Photo[] = [
   { src: "/photos/jewel-changi-rain-vortex.jpg", alt: "The Rain Vortex waterfall pouring through a glass dome into a terraced indoor forest, with a sky train crossing in front", place: "Jewel Changi Airport, Singapore", width: 1500, height: 1125 },
   { src: "/photos/perth-government-house.jpg", alt: "Government House, a red-brick building with slate-roofed turrets on a green lawn, under modern office towers", place: "Government House, Perth", width: 2000, height: 1500 },
 ];
+
+// Standing weekly availability (availability.ts): fills every day not painted in the admin
+// availability editor. Times are local Perth "HH:MM", `end` exclusive; uncovered time is available.
+export type WeeklyBlock = { start: string; end: string; status: "available" | "limited" | "unavailable"; note?: string };
+export const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const;
+export type WeeklyAvailability = Record<(typeof WEEKDAYS)[number], WeeklyBlock[]>;
+
+const NIGHT: WeeklyBlock = { start: "02:00", end: "08:00", status: "unavailable" };
+const EVENING: WeeklyBlock = { start: "15:00", end: "23:00", status: "limited" };
+export const weeklyAvailability: WeeklyAvailability = {
+  monday: [NIGHT, EVENING],
+  tuesday: [NIGHT],
+  wednesday: [NIGHT],
+  thursday: [NIGHT],
+  friday: [NIGHT],
+  saturday: [NIGHT],
+  sunday: [NIGHT, EVENING],
+};

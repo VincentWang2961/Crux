@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { LOGO_METRICS } from "@/lib/logo-metrics";
-import { certifications, education, experience, type OrgLogoKey } from "@/lib/site-data";
+import type { OrgLogoKey } from "@/lib/site-data";
 import { cn } from "@/lib/utils";
 
 // Organisation marks for the Experience, Education and Certifications sections. Each is a file in
@@ -38,9 +38,9 @@ import { cn } from "@/lib/utils";
 const G = 0.35;
 
 type Size = "md" | "sm";
-const SLOT: Record<Size, { w: number; h: number; keys: OrgLogoKey[] }> = {
-  md: { w: 56, h: 48, keys: [...experience, ...education].map((e) => e.logo) },
-  sm: { w: 56, h: 36, keys: certifications.map((c) => c.logo) },
+const SLOT: Record<Size, { w: number; h: number }> = {
+  md: { w: 56, h: 48 },
+  sm: { w: 56, h: 36 },
 };
 
 type Theme = "light" | "dark";
@@ -52,24 +52,33 @@ const shape = (m: Metrics, theme: Theme) => {
   return { w: Math.sqrt(area * m.aspect), h: Math.sqrt(area / m.aspect) };
 };
 
-const scale = (size: Size, theme: Theme) =>
+// `set` is every mark shown in that slot (Experience + Education share `md`; Certifications use `sm`).
+const scale = (size: Size, theme: Theme, set: OrgLogoKey[]) =>
   Math.min(
-    ...SLOT[size].keys.map((key) => {
+    ...set.map((key) => {
       const { w, h } = shape(LOGO_METRICS[key], theme);
       return Math.min(SLOT[size].w / w, SLOT[size].h / h);
     }),
   );
-const T = {
-  md: { light: scale("md", "light"), dark: scale("md", "dark") },
-  sm: { light: scale("sm", "light"), dark: scale("sm", "dark") },
-};
 
 const rem = (px: number) => `${(px / 16).toFixed(3)}rem`;
 
 /** The organisation's mark, optically sized and bare on the page; decorative (the name is next to it). */
-export function OrgLogo({ logo, size = "md", className }: { logo: OrgLogoKey; size?: Size; className?: string }) {
+export function OrgLogo({
+  logo,
+  size = "md",
+  set,
+  className,
+}: {
+  logo: OrgLogoKey;
+  size?: Size;
+  /** Every mark in this slot, so they all share one optical scale. */
+  set: OrgLogoKey[];
+  className?: string;
+}) {
   const m = LOGO_METRICS[logo];
-  const t = T[size];
+  const keys = set.length ? set : [logo];
+  const t = { light: scale(size, "light", keys), dark: scale(size, "dark", keys) };
   const light = shape(m, "light");
   const dark = shape(m, "dark");
   const vars = {

@@ -11,14 +11,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  certifications,
-  type Contact,
-  education,
-  experience,
-  profile,
-  type Project,
-  projects,
+import type { SiteContent } from "@/lib/content";
+import type {
+  CertificationItem,
+  Contact,
+  EducationItem,
+  ExperienceItem,
+  OrgLogoKey,
+  Project,
+  SkillGroup,
 } from "@/lib/site-data";
 import { cn } from "@/lib/utils";
 import { DetailsHint } from "./details-hint";
@@ -33,7 +34,7 @@ import { SkillGrid } from "./skill-grid";
 import { UptimeCorner, UptimeDots } from "./uptime-dots";
 
 // CV content for the middle of the home page (between the hero and the globe).
-// All copy lives in site-data.ts; these components only lay it out.
+// The copy comes in as props from getContent() (page.tsx); these components only lay it out.
 
 // Contact icons (Tabler: consistent outline set that includes brand marks).
 const CONTACT_ICON = {
@@ -64,8 +65,7 @@ const at = (i: number) => ({ "--i": i }) as CSSProperties;
 // The portrait (portrait-card.tsx): a straight print on phones; on desktop it floats and
 // tilts towards the mouse. Clicking turns it over to show where it was taken. 3:4 frame;
 // a 4:3 original is cropped by object-cover around `position`. Placeholder until set.
-function PortraitPrint({ className }: { className?: string }) {
-  const p = profile.portrait;
+function PortraitPrint({ portrait: p, className }: { portrait: SiteContent["profile"]["portrait"]; className?: string }) {
   return (
     <figure className={cn("reveal reveal-photo", className)} style={at(1.5)}>
       {p ? (
@@ -85,7 +85,7 @@ function PortraitPrint({ className }: { className?: string }) {
   );
 }
 
-export function About() {
+export function About({ profile }: { profile: SiteContent["profile"] }) {
   return (
     <Reveal>
       <Section id="about" command="cat about.md" title="About">
@@ -94,7 +94,7 @@ export function About() {
             Phones: the photo stands alone above the text, at a modest width. */}
         {/* Capped so the paragraphs keep a comfortable line length on very wide screens. */}
         <div className="min-w-0 max-w-[52rem] flow-root">
-          <PortraitPrint className="mb-6 w-40 sm:float-right sm:mb-4 sm:ml-8 sm:w-44 lg:w-52" />
+          <PortraitPrint portrait={profile.portrait} className="mb-6 w-40 sm:float-right sm:mb-4 sm:ml-8 sm:w-44 lg:w-52" />
           {profile.intro.map((para, n) => (
             <p
               key={n}
@@ -153,14 +153,14 @@ export function About() {
   );
 }
 
-export function Experience() {
+export function Experience({ items, logoSet }: { items: ExperienceItem[]; logoSet: OrgLogoKey[] }) {
   return (
     <Reveal>
       <Section id="experience" command="cat experience.md" title="Experience">
         <ol className="flex flex-col gap-7">
-          {experience.map((e, n) => (
-            <li key={e.role + e.org} className="reveal flex gap-4" style={at(1 + n * 1.5)}>
-              <OrgLogo logo={e.logo} className="reveal-logo" />
+          {items.map((e, n) => (
+            <li key={`${n}-${e.role}`} className="reveal flex gap-4" style={at(1 + n * 1.5)}>
+              <OrgLogo logo={e.logo} set={logoSet} className="reveal-logo" />
               <div className="min-w-0 flex-1">
                 <EntryHead title={e.role} sub={`${e.org} · ${e.place}`} when={e.period} />
                 {e.note && <p className="mt-0.5 text-xs text-muted-foreground">{e.note}</p>}
@@ -234,7 +234,7 @@ function ProjectCard({ p, n, featured }: { p: Project; n: number; featured: bool
   );
 }
 
-export function Projects() {
+export function Projects({ projects }: { projects: Project[] }) {
   const featured = projects.filter((p) => p.featured);
   const more = projects.filter((p) => !p.featured);
   return (
@@ -242,13 +242,13 @@ export function Projects() {
     <Section id="projects" command="ls projects/" title="Projects">
       <div className="grid gap-4 sm:grid-cols-2">
         {featured.map((p, n) => (
-          <ProjectCard key={p.name} p={p} n={n} featured />
+          <ProjectCard key={`${n}-${p.name}`} p={p} n={n} featured />
         ))}
       </div>
       {more.length > 0 && (
         <ProjectMore count={more.length}>
           {more.map((p, n) => (
-            <ProjectCard key={p.name} p={p} n={n} featured={false} />
+            <ProjectCard key={`${n}-${p.name}`} p={p} n={n} featured={false} />
           ))}
         </ProjectMore>
       )}
@@ -260,7 +260,7 @@ export function Projects() {
 // A project's details panel (project-flip.tsx). One page: photo beside the text (above it on
 // phones), then the overview, the sections, the stack and the links. Only `morePages` adds
 // further pages, and then a ProjectPager.
-type Details = NonNullable<(typeof projects)[number]["details"]>;
+type Details = NonNullable<Project["details"]>;
 type DetailSection = Details["sections"][number];
 
 function SectionList({ sections }: { sections: DetailSection[] }) {
@@ -281,7 +281,7 @@ function SectionList({ sections }: { sections: DetailSection[] }) {
   ));
 }
 
-function ProjectDetails({ project: p }: { project: (typeof projects)[number] }) {
+function ProjectDetails({ project: p }: { project: Project }) {
   const d = p.details!;
   // The card's own link joins the list unless the details already give it.
   const links = [...(d.links ?? [])];
@@ -372,24 +372,24 @@ function ProjectDetails({ project: p }: { project: (typeof projects)[number] }) 
   return <ProjectPager pages={pages} />;
 }
 
-export function Skills() {
+export function Skills({ groups }: { groups: SkillGroup[] }) {
   return (
     <Reveal>
       <Section id="skills" command="cat skills.md" title="Skills">
-        <SkillGrid />
+        <SkillGrid groups={groups} />
       </Section>
     </Reveal>
   );
 }
 
-export function Education() {
+export function Education({ items, logoSet }: { items: EducationItem[]; logoSet: OrgLogoKey[] }) {
   return (
     <Reveal>
       <Section id="education" command="cat education.md" title="Education">
         <ol className="flex flex-col gap-7">
-          {education.map((e, n) => (
-            <li key={e.degree} className="reveal flex gap-4" style={at(1 + n * 1.5)}>
-              <OrgLogo logo={e.logo} className="reveal-logo" />
+          {items.map((e, n) => (
+            <li key={`${n}-${e.degree}`} className="reveal flex gap-4" style={at(1 + n * 1.5)}>
+              <OrgLogo logo={e.logo} set={logoSet} className="reveal-logo" />
               <div className="min-w-0 flex-1">
                 <EntryHead title={e.degree} sub={`${e.org} · ${e.place}`} when={e.period} />
                 <p className="mt-0.5 text-xs text-muted-foreground">{e.detail}</p>
@@ -403,18 +403,18 @@ export function Education() {
   );
 }
 
-export function Certifications() {
+export function Certifications({ items }: { items: CertificationItem[] }) {
   return (
     <Reveal>
     <Section id="certifications" command="ls certifications/" title="Certifications">
       <ul className="flex flex-col divide-y">
-        {certifications.map((c, n) => (
+        {items.map((c, n) => (
           <li
-            key={c.name}
+            key={`${n}-${c.name}`}
             style={at(1 + n * 0.75)}
             className="reveal flex items-center gap-4 py-3 first:pt-0 last:pb-0"
           >
-            <OrgLogo logo={c.logo} size="sm" className="reveal-logo" />
+            <OrgLogo logo={c.logo} size="sm" set={items.map((x) => x.logo)} className="reveal-logo" />
             <div className="flex min-w-0 flex-1 flex-col gap-x-4 gap-y-0.5 sm:flex-row sm:items-baseline sm:justify-between">
               <div className="min-w-0">
                 <p className="text-sm">{c.name}</p>

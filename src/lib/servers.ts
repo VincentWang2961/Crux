@@ -1,5 +1,5 @@
 // Server status and "which server is serving this page", for the Servers section.
-// Server-only helpers; the data itself (SERVER_NODES) lives in site-data.ts.
+// Server-only helpers; the nodes come from getContent() (defaults: SERVER_NODES in site-data.ts).
 //
 // Status: preset to "operational" for every node until a status API is wired in. To connect
 // one, fetch it in getServerStatuses() (cache it like uptime.ts does) and, because the result
@@ -10,26 +10,28 @@
 // with SERVER_ID (a SERVER_NODES id); without it, the first node with `mirror: true` is used,
 // which today is Singapore, the only mirror.
 
-import { SERVER_NODES, type ServerNode } from "@/lib/site-data";
+import { getContent } from "@/lib/content";
+import type { ServerNode } from "@/lib/site-data";
 
 export type ServerStatus = "operational" | "degraded" | "down" | "unknown";
 
 export type ServerView = ServerNode & { status: ServerStatus };
 
-export async function getServerStatuses(): Promise<Record<string, ServerStatus>> {
-  return Object.fromEntries(SERVER_NODES.map((n) => [n.id, "operational" as const]));
+export async function getServerStatuses(nodes: ServerNode[]): Promise<Record<string, ServerStatus>> {
+  return Object.fromEntries(nodes.map((n) => [n.id, "operational" as const]));
 }
 
-export function getCurrentServerId(): string | null {
+export function getCurrentServerId(nodes: ServerNode[]): string | null {
   const own = process.env.SERVER_ID;
-  if (own && SERVER_NODES.some((n) => n.id === own)) return own;
-  return SERVER_NODES.find((n) => n.mirror)?.id ?? null;
+  if (own && nodes.some((n) => n.id === own)) return own;
+  return nodes.find((n) => n.mirror)?.id ?? null;
 }
 
 export async function getServers(): Promise<{ servers: ServerView[]; currentId: string | null }> {
-  const statuses = await getServerStatuses();
+  const nodes = (await getContent()).servers;
+  const statuses = await getServerStatuses(nodes);
   return {
-    servers: SERVER_NODES.map((n) => ({ ...n, status: statuses[n.id] ?? "unknown" })),
-    currentId: getCurrentServerId(),
+    servers: nodes.map((n) => ({ ...n, status: statuses[n.id] ?? "unknown" })),
+    currentId: getCurrentServerId(nodes),
   };
 }

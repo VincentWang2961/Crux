@@ -14,7 +14,7 @@
 // UPTIMEROBOT_API_KEY, or when the API fails, getUptime() returns null and the lights are
 // simply not shown.
 
-import { projects } from "@/lib/site-data";
+import { getContent } from "@/lib/content";
 
 export type UptimeLevel = "up" | "degraded" | "down";
 
@@ -42,10 +42,10 @@ const GOOD = 99.9; // % and above: green (no real downtime)
 const FAIR = 90; // % and above: orange (a short outage); below: red
 const LABELS = ["16–24 hours ago", "8–16 hours ago", "Last 8 hours"] as const;
 
-// Every monitor any card asks for, fetched together.
-const MONITOR_IDS = [...new Set(projects.flatMap((p) => (p.uptime ? [p.uptime.monitor] : [])))];
+// Every monitor any card asks for (from the current content), fetched together.
+const monitorIds = async () => [...new Set((await getContent()).projects.flatMap((p) => (p.uptime ? [p.uptime.monitor] : [])))];
 
-let cache: { at: number; value: Map<string, MonitorUptime> } | null = null;
+let cache: { at: number; ids: string[]; value: Map<string, MonitorUptime> } | null = null;
 let pending: Promise<Map<string, MonitorUptime>> | null = null;
 
 const byRatio = (n: number): UptimeLevel => (n >= GOOD ? "up" : n >= FAIR ? "degraded" : "down");
@@ -68,7 +68,7 @@ function toUptime(monitor: Monitor): MonitorUptime | null {
   return { online: monitor.status === 2, blocks: blocks as MonitorUptime["blocks"] };
 }
 
-async function fetchAll(key: string): Promise<Map<string, MonitorUptime>> {
+async function fetchAll(key: string, ids: string[]): Promise<Map<string, MonitorUptime>> {
   // Three 8-hour blocks ending now, oldest first: [now-24h, now-16h], [now-16h, now-8h], [now-8h, now].
   const now = Math.floor(Date.now() / 1000);
   const ranges = [2, 1, 0].map((k) => `${now - BLOCK * (k + 1)}_${now - BLOCK * k}`).join("-");
@@ -79,7 +79,7 @@ async function fetchAll(key: string): Promise<Map<string, MonitorUptime>> {
     body: new URLSearchParams({
       api_key: key,
       format: "json",
-      monitors: MONITOR_IDS.join("-"),
+      monitors: ids.join("-"),
       custom_uptime_ranges: ranges,
     }),
     cache: "no-store",
@@ -100,13 +100,16 @@ async function fetchAll(key: string): Promise<Map<string, MonitorUptime>> {
 /** Uptime of one UptimeRobot monitor (by ID), or null when unknown or not configured. */
 export async function getUptime(monitorId: string): Promise<MonitorUptime | null> {
   const key = process.env.UPTIMEROBOT_API_KEY;
-  if (!key || MONITOR_IDS.length === 0) return null;
-  if (!cache || Date.now() - cache.at >= CACHE_MS) {
-    pending ??= fetchAll(key)
-      .then((value) => (cache = { at: Date.now(), value }).value)
+  if (!key) return null;
+  // Refetch when stale, or when a card was given a monitor the last fetch didn't include.
+  if (!cache || Date.now() - cache.at >= CACHE_MS || !cache.ids.includes(monitorId)) {
+    const ids = await monitorIds();
+    if (!ids.includes(monitorId)) return null;
+    pending ??= fetchAll(key, ids)
+      .then((value) => (cache = { at: Date.now(), ids, value }).value)
       // Keep the last good reading through a brief API failure; with none yet, cache the
       // empty result too, so a down API isn't called on every request.
-      .catch(() => (cache = { at: Date.now(), value: cache?.value ?? new Map() }).value)
+      .catch(() => (cache = { at: Date.now(), ids, value: cache?.value ?? new Map() }).value)
       .finally(() => (pending = null));
     await pending;
   }

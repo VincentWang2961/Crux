@@ -37,7 +37,7 @@ import {
   IconWall,
   type Icon,
 } from "@tabler/icons-react";
-import { skillGroups, type SkillIcon } from "@/lib/site-data";
+import type { SkillGroup, SkillIcon } from "@/lib/site-data";
 import { cn } from "@/lib/utils";
 
 // Skills: one row per group (label, then a wrap of icon chips), so the whole stack reads at a
@@ -92,10 +92,10 @@ const chip =
 // Stagger index for .reveal rows (multiplied by the step in reveal.tsx).
 const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
-export function SkillGrid() {
+export function SkillGrid({ groups }: { groups: SkillGroup[] }) {
   return (
     <div className="flex flex-col gap-3.5">
-      {skillGroups.map((g, n) => (
+      {groups.map((g, n) => (
         <div key={g.area} className="reveal grid gap-1.5 sm:grid-cols-[8.5rem_1fr] sm:gap-3" style={at(1 + n * 0.75)}>
           <h3 className="text-sm text-muted-foreground sm:pt-1">{g.area}</h3>
           <ul className="flex flex-wrap gap-1 sm:gap-1.5">

@@ -10,6 +10,8 @@
 
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { getContent } from "@/lib/content";
+import { WEEKDAYS } from "@/lib/site-data";
 
 export type AvailabilityStatus = "available" | "limited" | "unavailable";
 
@@ -103,25 +105,12 @@ const RANK: Record<AvailabilityStatus, number> = { available: 0, limited: 1, una
 // (a saved day replaces it for that date only). Every day: 02:00-08:00 unavailable.
 // Monday and Sunday also 15:00-23:00 limited. Everything else is DEFAULT_STATUS (available).
 
-type WeeklyBlock = Omit<AvailabilityBlock, "date">;
-const NIGHT: WeeklyBlock = { start: "02:00", end: "08:00", status: "unavailable" };
-const EVENING: WeeklyBlock = { start: "15:00", end: "23:00", status: "limited" };
-// Monday … Sunday.
-const WEEKLY: WeeklyBlock[][] = [
-  [NIGHT, EVENING],
-  [NIGHT],
-  [NIGHT],
-  [NIGHT],
-  [NIGHT],
-  [NIGHT],
-  [NIGHT, EVENING],
-];
-
 const weeklySource: AvailabilitySource = {
   async getRange(from, to) {
+    const { weekly } = await getContent();
     const blocks: AvailabilityBlock[] = [];
     for (let date = from; date <= to; date = addDays(date, 1)) {
-      for (const b of WEEKLY[weekdayIndex(date)]) blocks.push({ date, ...b });
+      for (const b of weekly[WEEKDAYS[weekdayIndex(date)]] ?? []) blocks.push({ date, ...b });
     }
     return blocks;
   },

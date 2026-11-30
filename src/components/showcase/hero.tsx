@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { SiteBar } from "@/components/site/site-bar";
-import { hero } from "@/lib/site-data";
+import type { SiteContent } from "@/lib/content";
 import { EditableName } from "./editable-name";
 import { Typed, delay } from "./typed";
 
@@ -28,7 +28,7 @@ const T = {
 // phones). Roles stack as a list on phones, touch targets are 40px and safe-area insets
 // (notch / home indicator) are respected. From `sm` up roles sit on one line. The heading
 // size is fluid (10vw, clamped) so it fills the width on any phone without wrapping the name.
-export function Hero() {
+export function Hero({ hero }: { hero: SiteContent["hero"] }) {
   const title = `${hero.greeting} ${hero.name}!`;
   const titleEnd = T.title + title.length * T.titleStep;
 
