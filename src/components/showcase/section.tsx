@@ -19,7 +19,7 @@ export function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="grid scroll-mt-8 gap-5 border-t pt-8 md:pt-10 lg:grid-cols-[10rem_1fr] lg:gap-10"
+      className="grid scroll-mt-8 gap-5 border-t pt-8 md:pt-10 lg:grid-cols-[10rem_1fr] lg:gap-10 2xl:grid-cols-[12rem_1fr] 2xl:gap-14"
     >
       <SectionHeader id={id} command={command} title={title} />
       <div className="min-w-0">{children}</div>

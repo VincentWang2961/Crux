@@ -114,6 +114,9 @@ Between the hero and the globe, `page.tsx` renders About, Experience, Projects, 
 Certifications from `src/components/showcase/cv-sections.tsx`. Each uses the shared `Section` frame
 (`section.tsx`): a mono `$ command` line and the title, in a left column from `lg` up, stacked above the content below that (phones, iPad portrait). In About the portrait floats right of the opening paragraphs and the text wraps under it; on phones it sits above the text.
 Section bodies are separated by top borders.
+**Column width** grows with the screen so wide windows aren't mostly margin: `max-w-5xl` (64rem), `xl:` 72rem,
+`2xl:` 84rem (`page.tsx`; the photo header matches, its spread gets 68 / 72 / 84rem). On `2xl` the title
+column widens to 12rem. About's text is capped at 52rem (with the photo) to keep a readable line length.
 - All copy comes from Vincent's CV and lives in `site-data.ts` (`profile`, `experience`, `projects`,
   `skillGroups`, `education`, `certifications`). It is in **British English**.
 - The CV's phone number and referees are deliberately **not** published on the site.

@@ -92,7 +92,8 @@ export function About() {
         {/* The photo floats right of the opening paragraphs and the text wraps under it, so
             the text never becomes a long narrow column beside an empty photo column.
             Phones: the photo stands alone above the text, at a modest width. */}
-        <div className="min-w-0 flow-root">
+        {/* Capped so the paragraphs keep a comfortable line length on very wide screens. */}
+        <div className="min-w-0 max-w-[52rem] flow-root">
           <PortraitPrint className="mb-6 w-40 sm:float-right sm:mb-4 sm:ml-8 sm:w-44 lg:w-52" />
           {profile.intro.map((para, n) => (
             <p
