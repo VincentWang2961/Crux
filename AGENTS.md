@@ -6,7 +6,7 @@ Keep it current: when you change structure, scripts, or conventions, update this
 ## Project overview
 
 Crux is a web application built with **Next.js (App Router) + TypeScript + Tailwind CSS v4 + shadcn/ui**, deployed as a **Docker** container.
-It is Vincent Wang's personal site: a terminal-style hero, CV sections, Markdown posts, a server-location globe, photos, and an availability status pill.
+It is Vincent Wang's personal site: a terminal-style hero, CV sections, Markdown posts, a Setup page (hardware line art and the server-location globe), photos, and an availability status pill.
 
 ## Tech stack
 
@@ -110,7 +110,7 @@ Intro animation: pure CSS, no JS, and the whole sequence finishes in about 2 s. 
 
 ## CV sections (middle of the home page)
 
-Between the hero and the globe, `page.tsx` renders About, Experience, Projects, Skills, Education and
+Between the hero and the photos, `page.tsx` renders About, Experience, Projects, Skills, Education and
 Certifications from `src/components/showcase/cv-sections.tsx`. Each uses the shared `Section` frame
 (`section.tsx`): a mono `$ command` line and the title, in a left column from `lg` up, stacked above the content below that (phones, iPad portrait). In About the portrait floats right of the opening paragraphs and the text wraps under it; on phones it sits above the text.
 Section bodies are separated by top borders.
@@ -408,8 +408,8 @@ its lightbox keep their own tuned values for now.
   `src/lib/motion.ts` (`EASE`, `DUR`, `prefersReducedMotion()`). Keep the two lists identical.
 - **Rules of thumb:** opening uses one step longer than closing (`dur-4` open, `dur-3` close).
   Colour and hover feedback uses `dur-1`. Don't add one-off curves; pick the token whose meaning fits.
-- **Scroll-in** (`reveal.tsx` + `.reveal` in `globals.css`): every section from About to Servers
-  is wrapped in `<Reveal>`. `Section` headers carry `.reveal`, and so do the items inside (paragraphs,
+- **Scroll-in** (`reveal.tsx` + `.reveal` in `globals.css`): every home section from About on, and
+  every Setup section, is wrapped in `<Reveal>`. `Section` headers carry `.reveal`, and so do the items inside (paragraphs,
   entries, cards, skill rows, certifications, the globe).
   - Each `.reveal` that starts below the fold waits ("wait": faded, lowered, blurred) and rises in
     on `enter` the first time *it* reaches the viewport. On a phone a long section therefore comes
@@ -426,14 +426,14 @@ its lightbox keep their own tuned values for now.
 
 ## Site bar (every page)
 
-`src/components/site/site-bar.tsx` is the single top bar, used by the hero and by every `/posts` page,
+`src/components/site/site-bar.tsx` is the single top bar, used by the hero, every `/posts` page and `/setup`,
 so nothing moves between pages.
 - **Padding:** the parent provides the side padding: `max(1.25rem, safe-area)` on phones and
   `sm:px-10` from `sm` up. The bar itself sets the top padding.
 - **Navigation lives in the bar.** There are no extra back buttons under it.
 - **Home (`<SiteBar />`):**
-  - Left: `~/crux`, hidden on phones, then the **Posts** pill. The pill has a book icon and a label,
-    and is 40 px tall on phones.
+  - Left: `~/crux`, hidden on phones, then the **Posts** and **Setup** pills (book / CPU icon plus a
+    label, 40 px tall on phones).
   - Right: the availability pill and the theme toggle.
   - The hero also has a solid "Read my posts →" button under the intro (`T.cta`).
 - **Deeper pages (`<SiteBar crumbs back />`):**
@@ -442,7 +442,7 @@ so nothing moves between pages.
     - Each earlier part is a link.
     - The last part is the current page; on narrow screens it is truncated with an ellipsis.
   - Right: one labelled back button and the theme toggle.
-    - On `/posts` the button reads "← Back to home".
+    - On `/posts` and `/setup` the button reads "← Back to home".
     - On a post it reads "← All posts", or "← 全部文章" in Chinese.
 
 ## Posts (blog)
@@ -546,7 +546,27 @@ Short articles written in Markdown, kept off the home page. You reach them throu
 2. Put any images in `public/posts/<slug>/`.
 3. Run `npm run translate`, review the generated version, commit and redeploy.
 
-## Photography & Travel (below the globe)
+## Setup page (`/setup`)
+
+Development hardware, the servers and gaming, reached from the **Setup** pill in the home bar.
+
+| File | Role |
+| --- | --- |
+| `src/app/setup/page.tsx` | The route. `PostShell` with `wide` (the home page's 64 / 72 / 84rem column), then Development, Servers (`GlobeSection`, moved here from the home page) and Gaming. Renders at request time from `getContent().gear`. |
+| `src/lib/site-data.ts` → `GEAR` | Each device: `name`, `kind` ("Two-bay NAS"), `group` (`dev` / `gaming`), `art` (which drawing) and `specs` (`{ label, value }`). Editable in the dashboard as "Setup: devices". |
+| `src/components/setup/device-art.tsx` | The line drawings, one per `GEAR_ARTS` key (laptop, desktop, headset, nas, sbc, console), on a 240 × 160 grid. Strokes only, in three tones: body, quieter details, and status lights in green. Every stroke is a `<path pathLength="1">` (no `<rect>` / `<circle>`: some browsers ignore `pathLength` on them). |
+| `src/components/setup/device-list.tsx` | One row per device: drawing, then kind + name, then a spec list. Stacked on phones; drawing left from `sm`; three columns from `lg`. |
+| `src/components/setup/draw-in.tsx` | Client: marks each `[data-draw]` row `data-drawn` when a quarter of it is on screen. |
+
+- **Draw-in** (`.device-art` in `globals.css`): strokes run from offset 1 to 0 one after another
+  (`--n` × 55 ms, 1.2 s each, `ease-enter`); the lights fade in at the end. The text beside them
+  rises in through `<Reveal>`. The hidden start state sits under
+  `@media (scripting: enabled) and (prefers-reduced-motion: no-preference)`, so without JS or with
+  reduced motion the drawings are simply there.
+- **A new kind of device** needs a drawing: add its key to `GEAR_ARTS` and its strokes to `ART`.
+  A new device of an existing kind is just a dashboard entry.
+
+## Photography & Travel (bottom of the home page)
 
 `photo-section.tsx` wraps `photo-spread.tsx` (a client component) in the shared `Section` frame.
 Photos come from `site-data.ts` → `PHOTOS` (`src`, `alt`, `place`, `date`, `width`, `height`). The
@@ -800,7 +820,7 @@ Dark mode is the `.dark` class on `<html>` (Tailwind `@custom-variant dark`, tok
 
 ## Content editing (admin dashboard)
 
-Everything on the home page is editable from `/admin` without touching code or rebuilding.
+Everything on the home page and the Setup page is editable from `/admin` without touching code or rebuilding.
 
 | File | Role |
 | --- | --- |
@@ -815,7 +835,7 @@ Everything on the home page is editable from `/admin` without touching code or r
 
 **Sections:** Hero, About (paragraphs, tags, portrait, contacts), Experience, Projects (incl.
 featured, uptime lights and the full details panel with extra pages), Skills, Education,
-Certifications, Servers, Photos, Weekly availability — plus Availability by date.
+Certifications, Setup: devices, Setup: servers, Photos, Weekly availability — plus Availability by date.
 
 **Editor UX** (plain on purpose: usability over looks):
 - **Fields:** text (with a character counter), auto-growing long text, numbers, switches and
@@ -842,7 +862,7 @@ Certifications, Servers, Photos, Weekly availability — plus Availability by da
 ## Servers (globe, status list, scroll-driven stage)
 
 Purpose: shows where the maintainer's servers are, which one is serving this page, and each one's
-status. Lives at the bottom of the home page, before the photos.
+status. Lives on the Setup page (`/setup#servers`), between Development and Gaming.
 
 | File | Role |
 | --- | --- |
