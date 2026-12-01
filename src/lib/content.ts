@@ -16,6 +16,7 @@ import {
   certifications,
   education,
   experience,
+  GEAR,
   hero,
   PHOTOS,
   profile,
@@ -26,6 +27,7 @@ import {
   type CertificationItem,
   type EducationItem,
   type ExperienceItem,
+  type GearItem,
   type Photo,
   type Project,
   type ServerNode,
@@ -41,6 +43,7 @@ export type SiteContent = {
   skills: SkillGroup[];
   education: EducationItem[];
   certifications: CertificationItem[];
+  gear: GearItem[];
   servers: ServerNode[];
   photos: Photo[];
   weekly: WeeklyAvailability;
@@ -54,6 +57,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   skills: skillGroups,
   education,
   certifications,
+  gear: GEAR,
   servers: SERVER_NODES,
   photos: PHOTOS,
   weekly: weeklyAvailability,

@@ -497,6 +497,87 @@ export const SERVER_NODES: ServerNode[] = [
   { id: "sydney", code: "SYD", name: "Sydney", country: "Australia", lat: -33.87, lon: 151.21, label: "se" },
 ];
 
+// Setup page (/setup): the hardware in use, drawn as line art. `art` picks the drawing
+// (components/setup/device-art.tsx); a new kind of device needs a new drawing there.
+export const GEAR_ARTS = ["laptop", "desktop", "headset", "nas", "sbc", "console"] as const;
+export type GearArt = (typeof GEAR_ARTS)[number];
+export const GEAR_GROUPS = ["dev", "gaming"] as const;
+export type GearGroup = (typeof GEAR_GROUPS)[number];
+
+export type GearItem = {
+  name: string;
+  /** What the device is, in a few words. */
+  kind: string;
+  art: GearArt;
+  group: GearGroup;
+  specs: { label: string; value: string }[];
+};
+
+export const GEAR: GearItem[] = [
+  {
+    name: "MacBook Pro 14-inch",
+    kind: "Laptop",
+    art: "laptop",
+    group: "dev",
+    specs: [
+      { label: "Chip", value: "Apple M2 Pro" },
+      { label: "Display", value: "14.2-inch Liquid Retina XDR" },
+    ],
+  },
+  {
+    name: "Desktop PC",
+    kind: "Custom-built tower",
+    art: "desktop",
+    group: "dev",
+    specs: [
+      { label: "CPU", value: "Intel Core i5-12600KF" },
+      { label: "GPU", value: "NVIDIA GeForce RTX 4070 Ti SUPER" },
+      { label: "Memory", value: "64 GB" },
+    ],
+  },
+  {
+    name: "Meta Quest 3",
+    kind: "Mixed-reality headset",
+    art: "headset",
+    group: "dev",
+    specs: [
+      { label: "Chip", value: "Snapdragon XR2 Gen 2" },
+      { label: "Display", value: "2064 × 2208 per eye" },
+    ],
+  },
+  {
+    name: "Synology DS220+",
+    kind: "Two-bay NAS",
+    art: "nas",
+    group: "dev",
+    specs: [
+      { label: "CPU", value: "Intel Celeron J4025" },
+      { label: "Bays", value: "2 × 3.5-inch" },
+    ],
+  },
+  {
+    name: "Raspberry Pi 5",
+    kind: "Single-board computer",
+    art: "sbc",
+    group: "dev",
+    specs: [
+      { label: "SoC", value: "Broadcom BCM2712" },
+      { label: "CPU", value: "4 × Cortex-A76, 2.4 GHz" },
+    ],
+  },
+  {
+    name: "Xbox Series X",
+    kind: "Console",
+    art: "console",
+    group: "gaming",
+    specs: [
+      { label: "CPU", value: "8-core AMD Zen 2, 3.8 GHz" },
+      { label: "GPU", value: "12 TFLOPS, AMD RDNA 2" },
+      { label: "Storage", value: "1 TB NVMe SSD" },
+    ],
+  },
+];
+
 // Photography & travel (bottom of the home page). Drop photos into public/photos/
 // (chmod 644) and list them here with their pixel size (used for the
 // aspect ratio, so portrait, landscape and square shots all lay out correctly).
