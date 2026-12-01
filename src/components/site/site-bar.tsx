@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { BookOpenText } from "lucide-react";
+import { BookOpenText, Cpu } from "lucide-react";
 import { AvailabilityStatus } from "@/components/showcase/availability-status";
 import { BackLink } from "@/components/posts/back-link";
 import { ThemeToggle } from "@/components/showcase/theme-toggle";
@@ -10,7 +10,7 @@ export type Crumb = { label: string; href?: string };
 // The one top bar for every page, so nothing moves between pages. The parent supplies
 // the side padding (max(1.25rem, safe-area) / sm:2.5rem); the bar sets the top padding.
 //
-// - Home: "~/crux" + a "Posts" pill (icon + label, so it reads as a button to anyone) on
+// - Home: "~/crux" + "Posts" and "Setup" pills (icon + label, so it reads as a button to anyone) on
 //   the left; the availability pill and theme toggle on the right.
 // - Deeper pages: the path as a terminal-style breadcrumb on the left
 //   ("~/crux/posts/<slug>", each part a link, the last one truncated), and one clearly
@@ -20,7 +20,7 @@ export function SiteBar({ crumbs = [], back }: { crumbs?: Crumb[]; back?: { href
   return (
     <div className="relative z-30 flex items-center justify-between gap-3 pt-[max(1rem,env(safe-area-inset-top))] font-mono sm:pt-6">
       {isHome ? (
-        <nav aria-label="Site" className="flex items-center gap-4 text-xs">
+        <nav aria-label="Site" className="flex items-center gap-2 text-xs sm:gap-4">
           <span aria-current="page" className="hidden text-muted-foreground sm:inline">
             ~/crux
           </span>
@@ -30,6 +30,13 @@ export function SiteBar({ crumbs = [], back }: { crumbs?: Crumb[]; back?: { href
           >
             <BookOpenText aria-hidden className="size-3.5" />
             Posts
+          </Link>
+          <Link
+            href="/setup"
+            className="flex h-10 items-center gap-2 rounded-full border bg-background/80 px-3.5 backdrop-blur transition-colors hover:bg-muted sm:h-8"
+          >
+            <Cpu aria-hidden className="size-3.5" />
+            Setup
           </Link>
         </nav>
       ) : (

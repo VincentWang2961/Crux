@@ -8,7 +8,6 @@ import {
   Projects,
   Skills,
 } from "@/components/showcase/cv-sections";
-import { GlobeSection } from "@/components/showcase/globe-section";
 import { Hero } from "@/components/showcase/hero";
 import { PhotoSection } from "@/components/showcase/photo-section";
 import { getContent } from "@/lib/content";
@@ -31,7 +30,6 @@ async function HomeContent() {
           <Skills groups={c.skills} />
           <Education items={c.education} logoSet={logoSet} />
           <Certifications items={c.certifications} />
-          <GlobeSection />
         </div>
         {/* Slightly wider than the text column: the photo spread gets up to 68rem (84rem on 2xl). */}
         <PhotoSection photos={c.photos} />

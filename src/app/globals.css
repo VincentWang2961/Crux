@@ -706,3 +706,28 @@ html.theme-switching::view-transition-new(root) {
 @media (prefers-reduced-motion: reduce) {
   .server-dot { animation: none; }
 }
+
+/*
+ * Setup page: each device's line drawing draws itself in (device-art.tsx, draw-in.tsx).
+ * Every stroke has pathLength="1", so a dash of 1 offset by 1 hides it and offset 0 shows it
+ * whole. Strokes run one after another (`--n` × 55 ms); the status lights fade in at the end.
+ * Hidden only with scripting on and motion allowed, so no-JS and reduced motion see it drawn.
+ */
+.device-art path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-draw]:not([data-drawn]) .device-art path:not(.device-light) {
+    stroke-dashoffset: 1;
+  }
+  [data-draw]:not([data-drawn]) .device-art .device-light {
+    opacity: 0;
+  }
+  [data-drawn] .device-art path {
+    transition: stroke-dashoffset 1.2s var(--ease-enter) calc(var(--n) * 55ms);
+  }
+  [data-drawn] .device-art .device-light {
+    transition: opacity var(--dur-3) var(--ease-enter) calc(var(--n) * 55ms + 600ms);
+  }
+}
