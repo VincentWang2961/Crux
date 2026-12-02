@@ -526,7 +526,7 @@ export const GEAR: GearItem[] = [
   },
   {
     name: "Desktop PC",
-    kind: "Custom-built tower",
+    kind: "Mini-ITX build",
     art: "desktop",
     group: "dev",
     specs: [

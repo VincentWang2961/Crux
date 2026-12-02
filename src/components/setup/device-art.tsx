@@ -6,10 +6,11 @@ import { cn } from "@/lib/utils";
 // Every stroke is a <path> with pathLength="1", so the draw-in (globals.css, `.device-art`)
 // can run each one from 0 to 1 with stroke-dashoffset, whatever its real length. (<rect> and
 // <circle> are avoided because some browsers ignore pathLength on them.)
-// Strokes come in three tones: the body ("o"), the details ("d", quieter) and lights ("l",
-// the status green, which fades in once the lines are drawn).
+// Strokes come in four tones: the body ("o"), the details ("d", quieter), lights ("l", a
+// status-green dot) and glow ("g", a green line at the normal width, like the Xbox's lit top
+// vent). Both greens fade in once the lines are drawn.
 
-type Tone = "o" | "d" | "l";
+type Tone = "o" | "d" | "l" | "g";
 /** `solid`: filled with the page colour, so it hides what is drawn behind it (ports over the board edge). */
 type Stroke = [d: string, tone: Tone, solid?: true];
 
@@ -21,47 +22,43 @@ const ell = (cx: number, cy: number, rx: number, ry = rx) =>
   `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0z`;
 
 const ART: Record<GearArt, Stroke[]> = {
-  // MacBook Pro 14 (2021-23), open, seen from the front and a little above: the lid with its thin
-  // bezel and notch, then the base in perspective: keyboard between the speaker grilles, the wide
-  // trackpad and the scoop in the front edge.
+  // MacBook Pro 14 (2021-23), open, seen straight on and a little above: the lid with its thin
+  // bezel and notch, the hinge, then a shallow base: keyboard, trackpad, and the scoop in the
+  // front edge.
   laptop: [
-    [rr(62, 8, 116, 78, 5), "o"],
-    [rr(66, 12, 108, 70, 2), "d"],
-    ["M114 12v2.5a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5V12", "d"],
-    ["M60 88h120l29 57a3 3 0 0 1-3 4H34a3 3 0 0 1-3-4z", "o"],
-    ["M31 148v2a4 4 0 0 0 4 4h170a4 4 0 0 0 4-4v-2", "o"],
-    ["M106 154c0-2 1-3 3-3h22c2 0 3 1 3 3", "d"],
-    ["M72 93h96l6 24H66z", "d"],
-    ["M70.5 99h99M69 105h102M67.5 111h105", "d"],
-    ["M65 94l-5 22M68 94l-5 22", "d"],
-    ["M175 94l5 22M172 94l5 22", "d"],
-    ["M88 121h64l4 23H84z", "d"],
-    ["M78 30h30M84 38h44M84 46h30M92 54h38M84 62h18", "d"],
+    [rr(60, 12, 120, 80, 6), "o"],
+    [rr(64, 16, 112, 72, 2.5), "d"],
+    ["M113 16v2.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V16", "d"],
+    ["M84 38h28M90 46h40M90 54h24M84 62h18", "d"],
+    ["M60 94h120l13 34a3 3 0 0 1-3 4H50a3 3 0 0 1-3-4z", "o"],
+    ["M47 131v1a4 4 0 0 0 4 4h138a4 4 0 0 0 4-4v-1", "o"],
+    ["M110 136c0-1.5 1-2.5 2.5-2.5h15c1.5 0 2.5 1 2.5 2.5", "d"],
+    ["M74 98h92l4 14H70z", "d"],
+    ["M72 105h96", "d"],
+    ["M100 116h40l1.5 11h-43z", "d"],
   ],
-  // A mid-tower through its glass side: thumbscrews on the glass, motherboard, tower cooler,
-  // four DIMMs, the long graphics card with its light bar, front fans edge-on, PSU shroud.
+  // A mini-ITX build through its glass side: the square board with a top-down cooler, two
+  // DIMMs, the SFX power supply beside it, the graphics card underneath, and the front strip
+  // with its power light and USB-C port.
   desktop: [
-    [rr(62, 8, 116, 144, 6), "o"],
-    ["M72 152v4M168 152v4", "o"],
-    [rr(68, 14, 98, 132, 3), "d"],
-    ["M172 18v124", "d"],
-    [ell(73, 19, 1.6), "d"],
-    [ell(161, 19, 1.6), "d"],
-    [ell(73, 141, 1.6), "d"],
-    [ell(161, 141, 1.6), "d"],
-    [rr(76, 22, 64, 74, 2), "d"],
-    [rr(92, 30, 26, 32, 2), "o"],
-    ["M98 34v24M105 34v24M112 34v24", "d"],
-    ["M124 28v34M128 28v34M132 28v34M136 28v34", "d"],
-    [rr(146, 20, 9, 30, 1.5), "d"],
-    [rr(146, 54, 9, 30, 1.5), "d"],
-    [rr(146, 88, 9, 30, 1.5), "d"],
-    [rr(74, 72, 70, 20, 2.5), "o", true],
-    ["M82 82h40", "d"],
-    ["M130 72v-4h8v4", "d"],
-    ["M68 120h80", "d"],
-    ["M78 132h24M78 137h24", "d"],
-    ["M172 26a.5.5 0 1 0 .01 0", "l"],
+    [rr(72, 18, 96, 126, 8), "o"],
+    ["M82 144v4M158 144v4", "o"],
+    [rr(78, 24, 80, 114, 4), "d"],
+    ["M162 26v110", "d"],
+    [rr(84, 32, 56, 56, 2), "d"],
+    [ell(106, 58, 16), "o"],
+    [ell(106, 58, 4), "d"],
+    ["M106 54c3-6 7-8 12-7M110 58c6 3 8 7 7 12M106 62c-3 6-7 8-12 7M102 58c-6-3-8-7-7-12", "d"],
+    [rr(128, 36, 4, 30, 1), "d"],
+    [rr(134, 36, 4, 30, 1), "d"],
+    [rr(145, 32, 9, 56, 1.5), "d"],
+    ["M147.5 40v8M151.5 40v8", "d"],
+    [rr(82, 98, 72, 24, 3), "o", true],
+    ["M90 110h40", "d"],
+    ["M140 98v-4h8v4", "d"],
+    ["M84 130h68", "d"],
+    ["M165 30a.5.5 0 1 0 .01 0", "l"],
+    [rr(163.5, 38, 3, 8, 1), "d"],
   ],
   // Quest 3 from the front: the rounded visor and its seam, the Meta mark, three camera pills
   // (two cameras in each outer one), the side pads and the top strap.
@@ -143,7 +140,8 @@ const ART: Record<GearArt, Stroke[]> = {
     ["M116 28l12-16h64l-12 16", "o"],
     ["M180 28l12-16v128l-12 16", "o"],
     [ell(154, 20, 26, 5.5), "d"],
-    [ell(154, 20, 15, 3), "d"],
+    [ell(154, 20, 18, 3.6), "g"],
+    [ell(154, 20, 9, 1.8), "g"],
     [ell(125, 38, 3.5), "d"],
     ["M123.5 36.5l3 3M126.5 36.5l-3 3", "d"],
     [rr(124, 106, 3, 42, 1.5), "d"],
@@ -157,13 +155,6 @@ const ART: Record<GearArt, Stroke[]> = {
     [ell(72.5, 132.5, 1.2), "d"],
     [ell(79.5, 132.5, 1.2), "d"],
     [ell(76, 136, 1.2), "d"],
-    ["M144 20a.5.5 0 1 0 .01 0", "l"],
-    ["M154 20a.5.5 0 1 0 .01 0", "l"],
-    ["M164 20a.5.5 0 1 0 .01 0", "l"],
-    ["M149 16.8a.5.5 0 1 0 .01 0", "l"],
-    ["M159 16.8a.5.5 0 1 0 .01 0", "l"],
-    ["M149 23.2a.5.5 0 1 0 .01 0", "l"],
-    ["M159 23.2a.5.5 0 1 0 .01 0", "l"],
   ],
 };
 
@@ -171,6 +162,7 @@ const TONE: Record<Tone, string> = {
   o: "text-foreground/80",
   d: "text-muted-foreground/70",
   l: "device-light text-emerald-500",
+  g: "device-light text-emerald-500",
 };
 
 /** A device, drawn in outline. Decorative: the name and specs sit next to it. */
