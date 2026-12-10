@@ -92,7 +92,7 @@ export const profile = {
 
 /** Organisation marks drawn by org-logo.tsx (Experience, Education, Certifications). Each needs
  *  a file in public/logos/ and an entry in logo-metrics.ts (scripts/measure-logos.py). */
-export const ORG_LOGO_KEYS = ["outlier", "woolworths", "cfaa", "uber", "uwa", "jsut", "comptia", "oracle", "neo4j", "github", "gta"] as const;
+export const ORG_LOGO_KEYS = ["outlier", "woolworths", "cfaa", "uber", "uwa", "jsut", "comptia", "oracle", "neo4j", "github", "microsoft", "gta"] as const;
 export type OrgLogoKey = (typeof ORG_LOGO_KEYS)[number];
 
 export type ExperienceItem = {
@@ -463,6 +463,7 @@ export const education: EducationItem[] = [
 export type CertificationItem = { name: string; issuer: string; logo: OrgLogoKey; date: string; note?: string };
 
 export const certifications: CertificationItem[] = [
+  { name: "DP-800: Developing AI-Enabled Database Solutions", issuer: "Microsoft", logo: "microsoft", date: "Dec 2026" },
   { name: "CompTIA A+ Core 1 (220-1201)", issuer: "CompTIA", logo: "comptia", date: "Jan 2026", note: "Core 2 in preparation" },
   { name: "Oracle Certified Professional – MySQL 8.0 Database Administrator", issuer: "Oracle", logo: "oracle", date: "Jul 2025" },
   { name: "MySQL Implementation Certified Associate", issuer: "Oracle", logo: "oracle", date: "Jul 2025" },

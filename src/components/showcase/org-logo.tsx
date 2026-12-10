@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 // - Jiangsu University of Technology: jsut.edu.cn logo.svg (a PNG inside an SVG), emblem only.
 // - Certification issuers (CompTIA, Oracle, Neo4j, GitHub): Simple Icons paths in each brand's
 //   colour (Oracle in its current Oracle Red, GitHub near-black / near-white per theme).
+// - Microsoft: the four-square logo in its official colours (F25022, 7FBA00, 00A4EF, FFB900).
 // - Galaxy Training Australia: the oval GTA mark, traced (potrace) from a supplied 2000 px JPG,
 //   near-black / near-white per theme.
 // To add one: drop the file in public/logos/, add its key to OrgLogoKey (site-data.ts) and

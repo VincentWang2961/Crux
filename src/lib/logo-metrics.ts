@@ -53,6 +53,14 @@ export const LOGO_METRICS = {
       "dark": 0.8261
     }
   },
+  "microsoft": {
+    "src": "/logos/microsoft.svg",
+    "aspect": 1.0,
+    "footprint": {
+      "light": 1.0,
+      "dark": 1.0
+    }
+  },
   "neo4j": {
     "src": "/logos/neo4j.svg",
     "aspect": 1.06,
