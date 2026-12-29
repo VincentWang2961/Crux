@@ -465,7 +465,7 @@ export type CertificationItem = { name: string; issuer: string; logo: OrgLogoKey
 export const certifications: CertificationItem[] = [
   { name: "AWS Certified AI Practitioner", issuer: "Amazon Web Services", logo: "aws", date: "Dec 2026" },
   { name: "Microsoft Certified: SQL AI Developer Associate", issuer: "Microsoft", logo: "microsoft", date: "Dec 2026" },
-  { name: "CompTIA A+ Core 1 (220-1201)", issuer: "CompTIA", logo: "comptia", date: "Jan 2026", note: "Core 2 in preparation" },
+  { name: "CompTIA A+", issuer: "CompTIA", logo: "comptia", date: "Jan 2026" },
   { name: "Oracle Certified Professional – MySQL 8.0 Database Administrator", issuer: "Oracle", logo: "oracle", date: "Jul 2025" },
   { name: "MySQL Implementation Certified Associate", issuer: "Oracle", logo: "oracle", date: "Jul 2025" },
   { name: "Neo4j Certified Professional", issuer: "Neo4j", logo: "neo4j", date: "Jul 2025" },
