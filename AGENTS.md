@@ -228,6 +228,8 @@ name, and the same scroll-in with the logo popping in.
   Galaxy Training Australia (RSA) is its oval "GTA" mark, traced with potrace from a 2000 px
   black-and-white JPG supplied by the owner (their site blocks automated downloads); near-black /
   near-white per theme like GitHub (`gta.svg` / `gta-dark.svg`).
+  AWS is the Simple Icons path too (from v13), with
+  navy lettering (near-white in `aws-dark.svg`) and the orange smile.
 - **Their own slot:** `<OrgLogo size="sm">`, 56 × 36 px, as wide as the Experience slot so the logo
   columns line up, but shorter for the compact rows. Optical sizing works the same way, but `T`
   is worked out over the certification marks alone, so the wide CompTIA wordmark can't shrink the

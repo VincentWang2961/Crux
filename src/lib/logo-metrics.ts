@@ -10,6 +10,15 @@ export type LogoMetrics = {
 };
 
 export const LOGO_METRICS = {
+  "aws": {
+    "src": "/logos/aws.svg",
+    "darkSrc": "/logos/aws-dark.svg",
+    "aspect": 1.657,
+    "footprint": {
+      "light": 0.8812,
+      "dark": 0.8823
+    }
+  },
   "cfaa": {
     "src": "/logos/cfaa.svg",
     "darkSrc": "/logos/cfaa-dark.svg",

@@ -20,6 +20,8 @@ import { cn } from "@/lib/utils";
 // - Microsoft: the four-square logo in its official colours (F25022, 7FBA00, 00A4EF, FFB900).
 // - Galaxy Training Australia: the oval GTA mark, traced (potrace) from a supplied 2000 px JPG,
 //   near-black / near-white per theme.
+// - AWS: Simple Icons (v13) path, split in two: lettering in AWS navy / near-white per theme,
+//   smile in AWS orange.
 // To add one: drop the file in public/logos/, add its key to OrgLogoKey (site-data.ts) and
 // re-run `python3 scripts/measure-logos.py --trim`.
 
