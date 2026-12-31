@@ -463,7 +463,7 @@ export const education: EducationItem[] = [
 export type CertificationItem = { name: string; issuer: string; logo: OrgLogoKey; date: string; note?: string };
 
 export const certifications: CertificationItem[] = [
-  { name: "Microsoft Applied Skills: Get started with identities and access using Microsoft Entra", issuer: "Microsoft", logo: "microsoft", date: "Dec 2026" },
+  { name: "Microsoft Applied Skills: Microsoft Entra", issuer: "Microsoft", logo: "microsoft", date: "Dec 2026" },
   { name: "AWS Certified AI Practitioner", issuer: "Amazon Web Services", logo: "aws", date: "Dec 2026" },
   { name: "Microsoft Certified: SQL AI Developer Associate", issuer: "Microsoft", logo: "microsoft", date: "Dec 2026" },
   { name: "CompTIA A+", issuer: "CompTIA", logo: "comptia", date: "Jan 2026" },
